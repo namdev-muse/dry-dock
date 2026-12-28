@@ -1,4 +1,4 @@
-// The Dry Dock v0.2.0 — pure deterministic sim.
+// The Dry Dock v0.3.0 — pure deterministic sim.
 // No DOM, no randomness: sluices, water levels, the barge,
 // the tide window, named denials and ranks live here; the
 // browser only animates them.
@@ -37,7 +37,7 @@
 // leak punishes levelling too early, silt punishes the direct
 // raise. All three bite the equal-level routing core.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII',
   'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -153,6 +153,118 @@ export const LEVELS = [
     tideEvery: 5, tideLevels: [1, 2, 3, 2],
     leakEvery: 4, leakCells: [[6, 5]],
     siltCells: [[9, 5]],
+  },
+  {
+    n: 7, name: 'The Tide Gauge', place: 'The gauge is marked and waiting',
+    startLevel: 1, exitLevel: 2, par: 20, limit: 30,
+    hint: 'The marked gauge at the sea gate is still sealed in the ledger — for now, level the gate chamber like any other and row out under the pennant.',
+    map: [
+      '############',
+      '#S001#0233X#',
+      '#2#31#13#31#',
+      '#3132133002#',
+      '#32#2311#23#',
+      '#1312#11010#',
+      '############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [2, 3, 2, 1],
+    leakEvery: 4, leakCells: [[6, 3]],
+    siltCells: [[9, 1]],
+  },
+  {
+    n: 8, name: 'The Cracked Pound', place: 'A wall weeps into the pound',
+    startLevel: 0, exitLevel: 2, par: 24, limit: 35,
+    hint: 'The cracked chamber mid-dock drips, but its rule is still sealed. Spend your turns on the crossing levels, not on the drip.',
+    map: [
+      '#############',
+      '#S2312#2312X#',
+      '#13#22#12#02#',
+      '#20301003221#',
+      '#2#1022#1032#',
+      '#0230#133120#',
+      '#############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [2, 1, 2, 3],
+    leakEvery: 4, leakCells: [[6, 3]],
+    siltCells: [[10, 1]],
+  },
+  {
+    n: 9, name: 'The Silted Reach', place: 'Mounds in the shallows',
+    startLevel: 2, exitLevel: 1, par: 27, limit: 39,
+    hint: 'Silt mounds heap the reach by the gate, still sealed in the ledger. The cheap line drops low early and climbs once, late.',
+    map: [
+      '#############',
+      '#S00#303231X#',
+      '#1#2#3###1#0#',
+      '#03230311301#',
+      '#330#310#332#',
+      '#2#01110#1#0#',
+      '#############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [1, 2, 1, 0],
+    leakEvery: 4, leakCells: [[6, 3]],
+    siltCells: [[10, 1]],
+  },
+  {
+    n: 10, name: 'The Three Rules', place: 'Gauge, crack and silt together',
+    startLevel: 0, exitLevel: 3, par: 30, limit: 43,
+    hint: 'All three tells stand in one dock — gauge, crack and silt — still sealed. Level a spine through the middle and keep the gate climb for last.',
+    map: [
+      '##############',
+      '#S2202#33120X#',
+      '#13#10#12#120#',
+      '#301130330322#',
+      '#1#3322#30120#',
+      '#1331#1132333#',
+      '#01#323031#11#',
+      '##############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [3, 2, 3, 1],
+    leakEvery: 4, leakCells: [[6, 3]],
+    siltCells: [[11, 1]],
+  },
+  {
+    n: 11, name: "The Keeper's Ledger", place: 'A long southern pound',
+    startLevel: 1, exitLevel: 2, par: 28, limit: 40,
+    hint: 'The ledger route runs south and long: a resting pound before the last climb. Row more, sluice less, and arrive at the gate already level.',
+    map: [
+      '##############',
+      '#S311#020331X#',
+      '#1#20#1####02#',
+      '#120303030202#',
+      '#1312#2311#23#',
+      '#12#222322#31#',
+      '#10300#200023#',
+      '##############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [2, 3, 1, 2],
+    leakEvery: 4, leakCells: [[6, 5]],
+    siltCells: [[12, 2]],
+  },
+  {
+    n: 12, name: 'The Last Tide', place: 'The whole harbour to cross',
+    startLevel: 0, exitLevel: 2, par: 35, limit: 50,
+    hint: 'The whole harbour to cross. Commit to one levelled spine, spend it twice where the pounds braid, and save nothing for the gate but the crossing itself.',
+    map: [
+      '###############',
+      '#S22#032#0030X#',
+      '#3#0#3#3#2#1###',
+      '#1203313130333#',
+      '#1#1#2#2#0#0###',
+      '#020#322#11003#',
+      '#2#2#0#0#3#3###',
+      '#3003133221312#',
+      '###############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [2, 1, 3, 2],
+    leakEvery: 4, leakCells: [[6, 3]],
+    siltCells: [[12, 1]],
   },
 ];
 

@@ -1,11 +1,11 @@
-// The Dry Dock v0.2.0 — browser shell: Three.js dawn harbour
+// The Dry Dock v0.3.0 — browser shell: Three.js dawn harbour
 // scene, harbour-ledger UI, Web Audio, particles. All rules
 // live in physics.js (pure sim); this file only animates them.
 import * as THREE from 'three';
 import {
   VERSION, ROMAN, LEVELS, createState, applyAction, levelAt,
   rankFor, isSilted, isLeakCell,
-} from './physics.js?v=0.2.0';
+} from './physics.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -532,6 +532,35 @@ function buildWorld(lvl) {
   pennant.rotation.z = -Math.PI / 2;
   pennant.scale.z = 0.16;
   group.add(pennant);
+  // sea-gate chamber marker (M3 fix for the Dock V live
+  // NO-GO: the exit direction was illegible in the gate
+  // pocket). A pulsing cream ring floats over the gate
+  // chamber itself, rust chevrons stream east through the
+  // arch, and a pale channel strip paints the way out on
+  // the water — the goal chamber reads from anywhere.
+  const gateRing = mesh(new THREE.TorusGeometry(0.82, 0.075, 10, 36),
+    new THREE.MeshBasicMaterial({ color: 0xf6ecd4 }), ep.x, 1.28, ep.z, false);
+  gateRing.rotation.x = Math.PI / 2;
+  group.add(gateRing);
+  const gateRingInner = mesh(new THREE.TorusGeometry(0.58, 0.045, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0xc4502f }), ep.x, 1.28, ep.z, false);
+  gateRingInner.rotation.x = Math.PI / 2;
+  group.add(gateRingInner);
+  const channel = mesh(new THREE.BoxGeometry(3.4, 0.04, 1.05),
+    new THREE.MeshBasicMaterial({
+      color: 0xf6ecd4, transparent: true, opacity: 0.34, depthWrite: false,
+    }), ep.x + 1.15, waterY(lvl.exitLevel) + 0.09, ep.z, false);
+  group.add(channel);
+  const gateChevrons = [];
+  for (let i = 0; i < 3; i++) {
+    const ch = mesh(new THREE.ConeGeometry(0.44, 0.9, 4),
+      new THREE.MeshBasicMaterial({ color: 0xc4502f }),
+      ep.x + 0.1 + i * 0.85, 1.28, ep.z, false);
+    ch.rotation.z = -Math.PI / 2;
+    ch.scale.z = 0.5;
+    gateChevrons.push(ch);
+    group.add(ch);
+  }
 
   // selection frame + chevron
   const selFrame = new THREE.Group();
@@ -668,6 +697,7 @@ function buildWorld(lvl) {
   world = {
     group, waters, pips, wheels, hitMeshes, barge, selFrame, chevron,
     gulls, clouds, sea, seaSouth, parsed, leakDrips, gateFloat, pennant,
+    gateRing, gateRingInner, gateChevrons, gateChannel: channel, gateEp: ep,
     bargePos: new THREE.Vector3(), bargeYaw: 0, targetYaw: 0,
   };
   syncActors(true);
@@ -824,7 +854,7 @@ function refreshHUD(readout, denied = false) {
   $('level-count').textContent = `level ${selLvl}` +
     (selected.x === state.x && selected.y === state.y ? ' · barge here' : '');
   pips($('barge-pips'), 3, bargeLvl, 'barge');
-  $('gate-label').textContent = `sea gate level ${gateLvl}`;
+  $('gate-label').textContent = `⚓ sea gate · level ${gateLvl}`;
   $('hint').textContent = level.hint;
   ruleChips();
   if (readout !== undefined) {
@@ -1171,6 +1201,27 @@ function animate() {
     if (world.pennant) {
       world.pennant.rotation.y = Math.sin(elapsed * 2.6) * 0.28;
       world.pennant.scale.y = 1 + Math.sin(elapsed * 3.4) * 0.06;
+    }
+    // sea-gate marker: ring bobs + breathes, chevrons stream
+    // east through the arch (held still under reduced flash)
+    if (world.gateRing) {
+      const amp = save.flash ? 0 : 1;
+      const bob = Math.sin(elapsed * 2.2) * 0.09 * amp;
+      world.gateRing.position.y = 1.28 + bob;
+      world.gateRingInner.position.y = 1.28 + bob;
+      const breathe = 1 + Math.sin(elapsed * 2.2) * 0.07 * amp;
+      world.gateRing.scale.set(breathe, breathe, 1);
+      world.gateChevrons.forEach((ch, i) => {
+        const f = ((elapsed * 0.55 + i / 3) % 1);
+        ch.position.x = world.gateEp.x - 0.35 + f * 2.6;
+        ch.position.y = 1.28 + Math.sin(elapsed * 2.2 + i) * 0.05 * amp;
+        ch.material.opacity = 1;
+      });
+      const gw = world.waters.get(
+        world.parsed.exit.x + ',' + world.parsed.exit.y);
+      if (gw && world.gateChannel) {
+        world.gateChannel.position.y = gw.position.y + 0.09;
+      }
     }
     // selection chevron bob + frame pulse
     world.chevron.position.y = 1.15 + Math.sin(elapsed * 3.2) * 0.13;

@@ -34,8 +34,8 @@ mutes, **.** waits a turn.
 
 ## The docks
 
-Six docks are open, each solver-certified, paced as a sawtooth —
-a rest after the Long Pound, then the climb:
+Twelve docks stand in the ledger, each solver-certified, paced
+as a sawtooth — rests before the climbs, the whole harbour last:
 
 | Dock | Name | Par | Tide window |
 |---|---|---|---|
@@ -45,8 +45,14 @@ a rest after the Long Pound, then the climb:
 | IV | The Resting Pound | 14 | 22 |
 | V | The Drowned Stair | 20 | 30 |
 | VI | The Keeper's Braid | 25 | 36 |
+| VII | The Tide Gauge | 20 | 30 |
+| VIII | The Cracked Pound | 24 | 35 |
+| IX | The Silted Reach | 27 | 39 |
+| X | The Three Rules | 30 | 43 |
+| XI | The Keeper's Ledger | 28 | 40 |
+| XII | The Last Tide | 35 | 50 |
 
-Six more docks wait sealed in the ledger. Three harbour rules
+Three harbour rules
 are already drawn in the stone — a marked tide gauge at the sea
 gate with its brass float, a cracked chamber wall weeping into a
 puddle, a mound of silt — and will unseal one at a
@@ -56,6 +62,10 @@ turn, and **silt** that must be cleared before a chamber will
 rise.
 
 ![Dock VI — The Keeper's Braid, mid-line](docs/screenshots/dock6-mid-1280x720.png)
+
+The sea gate is ringed in cream with rust chevrons streaming out
+through the arch, so the way home reads from anywhere in the
+dock.
 
 ## About the build
 

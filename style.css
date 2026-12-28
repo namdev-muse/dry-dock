@@ -1,4 +1,4 @@
-/* The Dry Dock v0.2.0 — harbour-ledger UI kit.
+/* The Dry Dock v0.3.0 — harbour-ledger UI kit.
    Cream ledger paper, rope-rule borders, slate ink, rust-red
    seals, teal water accents. Custom-authored for this game:
    no stock buttons, no template panels. */
@@ -87,7 +87,12 @@ body {
 .pip.on { background: linear-gradient(180deg, #57c4bb, var(--teal)); border-color: var(--teal); }
 .pip.barge.on { background: linear-gradient(180deg, #d4694f, var(--rust)); border-color: var(--rust-deep); }
 #level-count { color: var(--teal); }
-#gate-label { margin-left: auto; font-style: italic; color: var(--ink-soft); font-size: 13px; }
+#gate-label {
+  margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #f6ecd4; background: #a83c2a; border: 1px solid #6e281a;
+  border-radius: 999px; padding: 2px 10px; letter-spacing: .02em;
+  box-shadow: inset 0 0 0 1px rgba(246,236,212,.35);
+}
 #hint { margin-top: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 #rule-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip {
@@ -177,7 +182,7 @@ body {
   border: 4px double var(--rope);
   border-radius: 8px 22px 8px 22px;
   box-shadow: 0 24px 60px rgba(8,16,20,.6), inset 0 0 0 1px rgba(255,252,240,.7);
-  padding: 20px 30px 18px;
+  padding: 14px 28px 12px;
   animation: cover-in .5s cubic-bezier(.2,.9,.25,1.15);
 }
 .ledger-cover.small { width: min(500px, 92vw); }
@@ -195,10 +200,10 @@ body {
   opacity: .75;
 }
 .title {
-  font-size: clamp(42px, 6vw, 62px); line-height: 1.02; letter-spacing: .01em;
+  font-size: clamp(38px, 5vw, 54px); line-height: 1.02; letter-spacing: .01em;
   color: var(--ink); text-shadow: 0 2px 0 rgba(201,154,60,.45);
 }
-.tagline { margin: 10px 0 14px; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.tagline { margin: 6px 0 10px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
 .ledger-cover h2 { font-size: 30px; margin-bottom: 12px; color: var(--ink); }
 .ledger-cover p { font-size: 15.5px; line-height: 1.58; margin-bottom: 12px; }
 .rope-btn {
@@ -211,15 +216,15 @@ body {
   padding: 12px 24px; font-size: 17px;
   transition: transform .1s ease, filter .12s ease;
 }
-.rope-btn.big { font-size: 20px; padding: 14px 30px; }
+.rope-btn.big { font-size: 19px; padding: 11px 28px; }
 .rope-btn:hover { filter: brightness(1.13); transform: translateY(-1px) rotate(-.4deg); }
 .rope-btn:active { transform: translateY(2px) scale(.98); }
 #dock-cards {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 12px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 12px 0 9px;
 }
 .dock-card {
   font-family: var(--serif); text-align: left; cursor: pointer;
-  padding: 8px 11px 7px; min-height: 64px;
+  padding: 6px 10px 5px; min-height: 56px;
   background: linear-gradient(160deg, rgba(255,252,240,.92), rgba(232,217,184,.92));
   border: 2px solid var(--rope); border-radius: 6px 12px 6px 12px;
   box-shadow: 0 3px 8px rgba(60,44,20,.25);
