@@ -1,5 +1,38 @@
 # The Dry Dock — devlog
 
+## v0.4.0 — M4: the depth unsealed (2026-12-28)
+
+- **Tide VII, leak VIII, silt IX, all three X–XII.** The tells
+  drawn since M1 now bind: the tide forces the sea-gate chamber
+  to its gauge mark every 5 turns, the cracked chamber drains
+  every 3, and raising a silted chamber spends a turn clearing
+  the mound (which now visibly vanishes). Ledger chips went
+  live with forecasts ("tide → level 3 in 2", "leak drains in
+  1", mound count); system events append to the readout with
+  floaters at the gate/crack/mound, and choosing a system
+  chamber names its schedule. No oracle: schedules are public,
+  the line is still the player's.
+- **Pars re-certified under binding rules**: VII 21, VIII 25,
+  IX 28, X 32, XI 30, XII 38 (windows unchanged). Timing breaks
+  the simple-path solver, so `solve()` falls back to A* over the
+  full state — position + levels + silt + system phase (lcm of
+  the tide cycle and leak period; the M1 phase key missed the
+  tide cycle length) — with an admissible heuristic: the sealed
+  Dijkstra distance with every system assumed to help for free.
+  That took Dock XII from out-of-memory to ~38s. Sluice pruning
+  (own + neighbours, toward held levels) re-examined for the
+  systems and cross-checked against unrestricted brute-force
+  BFS on generated binding docks.
+- **Ablation**: the sealed-game line replayed under binding
+  rules fails all of VII–XII; switching the teaching system
+  off drops par by 1 on each of VII/VIII/IX, leak and silt each
+  carry 2 turns of Dock X and 1 of Dock XI. Tell placement was
+  retuned so each system bites (leak crack moved onto the
+  north row at [4,1]/3, silt mounds onto the raised spine).
+- Tests: smoke 91, bot 166 (ablation + binding brute-force
+  cross-check added), tail-check 38, render-check with live-chip
+  and Dock VII solver-win checks.
+
 ## v0.3.0 — M3: twelve docks, sea-gate marker (2026-12-28)
 
 - **Sea-gate chamber marker** (M2 Dock V live NO-GO fix): the
