@@ -1,4 +1,4 @@
-// The Dry Dock v0.1.0 — headless render check: menu over the
+// The Dry Dock v0.2.0 — headless render check: menu over the
 // live dock, cards, HUD, keyboard sluice/move flow, named
 // denial, solver-line win, tide-window loss, pause/settings,
 // deep links, portrait + ultrawide, zero console errors.
@@ -20,13 +20,13 @@ try {
   check('title reads The Dry Dock',
     (await page.locator('.title').innerText()).includes('The Dry Dock'));
   check('12 dock cards', (await page.locator('.dock-card').count()) === 12);
-  check('3 cards open at M1, 9 sealed/locked',
-    (await page.locator('.dock-card:not([disabled])').count()) === 3 &&
-    (await page.locator('.dock-card[disabled]').count()) === 9);
+  check('6 cards open at M2, 6 sealed/locked',
+    (await page.locator('.dock-card:not([disabled])').count()) === 6 &&
+    (await page.locator('.dock-card[disabled]').count()) === 6);
   check('sealed ? chips in menu',
     (await page.locator('#menu-chips .chip.sealed').count()) === 4);
-  check('hook version 0.1.0',
-    (await page.evaluate(() => window.__drydock.version)) === '0.1.0');
+  check('hook version 0.2.0',
+    (await page.evaluate(() => window.__drydock.version)) === '0.2.0');
 
   // how + settings overlays
   await page.locator('#how-btn').click();
@@ -90,7 +90,7 @@ try {
     window.__drydock.start(1);
     for (const a of actions) window.__drydock.act(a);
   }, solve(LEVELS[0]).path);
-  await page.waitForTimeout(1400);
+  await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
   s = await state();
   check('solver line wins dock I in par', s.status === 'won' && s.turn === LEVELS[0].par);
   check('end overlay with rank seal S',
@@ -116,7 +116,7 @@ try {
     window.__drydock.start(1);
     for (let i = 0; i < 25; i++) window.__drydock.act({ type: 'wait' });
   });
-  await page.waitForTimeout(1400);
+  await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
   s = await state();
   check('waiting loses at tide window', s.status === 'lost' && s.turn === LEVELS[0].limit);
   check('loss overlay names the tide window',
@@ -130,6 +130,19 @@ try {
     s.level === 3 && s.mode === 'playing' && s.par === LEVELS[2].par);
   check('dock III HUD par/limit',
     (await page.locator('#turn-sub').innerText()).includes('par ' + LEVELS[2].par));
+
+  // deep link to dock VI (M2 spike) + solver line wins it live
+  await game.goto('?level=6');
+  s = await state();
+  check('deep link ?level=6 starts dock VI',
+    s.level === 6 && s.mode === 'playing' && s.par === LEVELS[5].par);
+  await page.evaluate((actions) => {
+    window.__drydock.start(6);
+    for (const a of actions) window.__drydock.act(a);
+  }, solve(LEVELS[5]).path);
+  await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
+  s = await state();
+  check('solver line wins dock VI in par', s.status === 'won' && s.turn === LEVELS[5].par);
 
   check('zero console/page errors', game.errors.length === 0, game.errors.join(' | '));
 } finally {

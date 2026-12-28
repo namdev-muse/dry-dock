@@ -1,5 +1,5 @@
-// The Dry Dock v0.1.0 — capture the README/doc screenshot set
-// from the local build (menu, docks I-III, sluice sequence,
+// The Dry Dock v0.2.0 — capture the README/doc screenshot set
+// from the local build (menu, docks I-VI, sluice sequence,
 // win, tide-window loss, size sweep).
 import path from 'node:path';
 import { launchGame, GAME_DIR } from './browser-harness.js';
@@ -49,6 +49,18 @@ try {
   await game.shot(path.join(SHOTS, 'dock3-1280x720.png'));
   await press('ArrowDown'); await press('e'); await press('ArrowDown');
   await game.shot(path.join(SHOTS, 'dock3-mid-1280x720.png'));
+  for (const n of [4, 5, 6]) {
+    await game.goto('?level=' + n);
+    await page.waitForTimeout(900);
+    await game.shot(path.join(SHOTS, 'dock' + n + '-1280x720.png'));
+  }
+  // dock VI mid-line: half the solver path spent
+  await page.evaluate((actions) => {
+    window.__drydock.start(6);
+    for (const a of actions) window.__drydock.act(a);
+  }, solve(LEVELS[5]).path.slice(0, 13));
+  await page.waitForTimeout(900);
+  await game.shot(path.join(SHOTS, 'dock6-mid-1280x720.png'));
   // tide-window loss
   await page.evaluate(() => {
     window.__drydock.start(1);
