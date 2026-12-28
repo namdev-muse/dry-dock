@@ -1,5 +1,28 @@
 # The Dry Dock — devlog
 
+## v0.2.0 — M2: six docks, sawtooth pacing (2026-12-28)
+
+- **Docks IV–VI open**, solver-certified, sawtooth after the
+  Long Pound: IV The Resting Pound par 14 / window 22 (a quiet
+  ring — pick the arm whose water already agrees with you),
+  V The Drowned Stair par 20 / 30 (the high stair is a trap;
+  drop to the low pound first), VI The Keeper's Braid par 25 /
+  36 (three pounds braided; level a crossing once, spend it
+  twice). Pars exact by the same Dijkstra, replayed through the
+  sim; bot gates extended to all six docks plus a new
+  lower-to-0-and-charge mirror bot — random 0/300, no-input,
+  greedy, sluice-spam and both chargers lose every dock.
+- **Depth tells drawn louder** (still sealed): the tide gauge is
+  marked with four level bands in the water colours, rust ticks
+  and a brass float riding the gate chamber's water; the leak
+  crack weeps an animated drip stream into a rippling puddle
+  with a damp stain; silt mounds are bigger over a wet disc.
+  A rust pennant flutters over the sea-gate arch so the way out
+  reads from anywhere (live-playtest note from M1).
+- Turn-stamp badge un-clipped from the ledger edge.
+- Tests: smoke 62, bot 74, tail-check 38, render-check with
+  dock VI deep link + solver-line win.
+
 ## v0.1.0 — M1 core (2026-12-28, prebuilt locally by the chain)
 
 The seventy-second game, and the second 3D game of its loop.
