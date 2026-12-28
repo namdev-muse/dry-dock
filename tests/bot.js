@@ -1,4 +1,4 @@
-// The Dry Dock v0.4.0 — solver certification + bot gates.
+// The Dry Dock v0.5.0 — solver certification + bot gates.
 // Pars are certified by solve() (exact Dijkstra over chamber +
 // crossing level for the sealed game; A* over the full state
 // with an admissible sealed-distance heuristic once tide/leak/

@@ -1,4 +1,4 @@
-// The Dry Dock v0.4.0 — headless render check: menu over the
+// The Dry Dock v0.5.0 — headless render check: menu over the
 // live dock, cards, HUD, keyboard sluice/move flow, named
 // denial, solver-line win, tide-window loss, pause/settings,
 // deep links, portrait + ultrawide, zero console errors.
@@ -26,8 +26,8 @@ try {
   check('live rule chips in menu',
     (await page.locator('#menu-chips .chip.live').count()) === 4 &&
     (await page.locator('#menu-chips .chip.sealed').count()) === 0);
-  check('hook version 0.4.0',
-    (await page.evaluate(() => window.__drydock.version)) === '0.4.0');
+  check('hook version 0.5.0',
+    (await page.evaluate(() => window.__drydock.version)) === '0.5.0');
 
   // how + settings overlays
   await page.locator('#how-btn').click();

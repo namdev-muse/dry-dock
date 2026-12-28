@@ -1,4 +1,4 @@
-// The Dry Dock v0.4.0 — sim smoke tests: sluices, equal-level
+// The Dry Dock v0.5.0 — sim smoke tests: sluices, equal-level
 // gates, named free denials, tide window, ranks, and the three
 // sealed depth systems (tide / leak / silt) bound in physics.js.
 import {
@@ -13,7 +13,7 @@ function check(name, cond, extra) {
 }
 const act = (s, a) => applyAction(s, a);
 
-check('version 0.4.0', VERSION === '0.4.0', VERSION);
+check('version 0.5.0', VERSION === '0.5.0', VERSION);
 check('12 docks shipped at M4', LEVELS.length === 12);
 for (const L of LEVELS) {
   const s = createState(L);

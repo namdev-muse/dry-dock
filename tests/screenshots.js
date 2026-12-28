@@ -1,4 +1,4 @@
-// The Dry Dock v0.4.0 — capture the README/doc screenshot set
+// The Dry Dock v0.5.0 — capture the README/doc screenshot set
 // from the local build (menu, docks I-XII, sluice sequence,
 // win, tide-window loss, size sweep).
 import path from 'node:path';
