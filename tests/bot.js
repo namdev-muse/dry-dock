@@ -1,4 +1,4 @@
-// The Dry Dock v0.2.0 — solver certification + bot gates.
+// The Dry Dock v0.3.0 — solver certification + bot gates.
 // Pars are certified by solve() (exact Dijkstra over chamber +
 // crossing level for the sealed game), cross-checked against
 // brute-force BFS over the full sim state (position + every
@@ -7,7 +7,7 @@
 // where unrestricted search is too large for a test run), and every solver path is
 // replayed through the real sim. One-strategy bots (random,
 // no-input, greedy move-toward-exit-only, sluice-spam) must
-// fail — all six docks, not just late content.
+// fail — all twelve docks, not just late content.
 import {
   LEVELS, createState, applyAction, solve, levelAt, rankFor,
 } from '../physics.js';

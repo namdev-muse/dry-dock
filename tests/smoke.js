@@ -1,4 +1,4 @@
-// The Dry Dock v0.2.0 — sim smoke tests: sluices, equal-level
+// The Dry Dock v0.3.0 — sim smoke tests: sluices, equal-level
 // gates, named free denials, tide window, ranks, and the three
 // sealed depth systems (tide / leak / silt) bound in physics.js.
 import {
@@ -13,8 +13,8 @@ function check(name, cond, extra) {
 }
 const act = (s, a) => applyAction(s, a);
 
-check('version 0.2.0', VERSION === '0.2.0', VERSION);
-check('6 docks shipped at M2', LEVELS.length === 6);
+check('version 0.3.0', VERSION === '0.3.0', VERSION);
+check('12 docks shipped at M3', LEVELS.length === 12);
 for (const L of LEVELS) {
   const s = createState(L);
   check(`dock ${L.n} parses with start+exit`, !!s.parsed.start && !!s.parsed.exit);
@@ -144,6 +144,16 @@ check('sawtooth IV rest < III', LEVELS[3].par < LEVELS[2].par,
   `${LEVELS[2].par} -> ${LEVELS[3].par}`);
 check('sawtooth V > IV and VI > V',
   LEVELS[4].par > LEVELS[3].par && LEVELS[5].par > LEVELS[4].par,
+  LEVELS.map((l) => l.par).join(','));
+// M3 sawtooth: VII rests below VI, climbs to X, XI rests, XII spikes.
+check('sawtooth VII rest < VI', LEVELS[6].par < LEVELS[5].par,
+  `${LEVELS[5].par} -> ${LEVELS[6].par}`);
+check('sawtooth VIII/IX/X climb',
+  LEVELS[7].par > LEVELS[6].par && LEVELS[8].par > LEVELS[7].par &&
+  LEVELS[9].par > LEVELS[8].par, LEVELS.map((l) => l.par).join(','));
+check('sawtooth XI rest < X and XII spike highest',
+  LEVELS[10].par < LEVELS[9].par &&
+  LEVELS[11].par === Math.max(...LEVELS.map((l) => l.par)),
   LEVELS.map((l) => l.par).join(','));
 
 // Determinism: same line, same state.

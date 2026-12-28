@@ -1,4 +1,4 @@
-// The Dry Dock v0.2.0 — headless render check: menu over the
+// The Dry Dock v0.3.0 — headless render check: menu over the
 // live dock, cards, HUD, keyboard sluice/move flow, named
 // denial, solver-line win, tide-window loss, pause/settings,
 // deep links, portrait + ultrawide, zero console errors.
@@ -20,13 +20,13 @@ try {
   check('title reads The Dry Dock',
     (await page.locator('.title').innerText()).includes('The Dry Dock'));
   check('12 dock cards', (await page.locator('.dock-card').count()) === 12);
-  check('6 cards open at M2, 6 sealed/locked',
-    (await page.locator('.dock-card:not([disabled])').count()) === 6 &&
-    (await page.locator('.dock-card[disabled]').count()) === 6);
+  check('12 cards open with unlock at M3',
+    (await page.locator('.dock-card:not([disabled])').count()) === 12 &&
+    (await page.locator('.dock-card[disabled]').count()) === 0);
   check('sealed ? chips in menu',
     (await page.locator('#menu-chips .chip.sealed').count()) === 4);
-  check('hook version 0.2.0',
-    (await page.evaluate(() => window.__drydock.version)) === '0.2.0');
+  check('hook version 0.3.0',
+    (await page.evaluate(() => window.__drydock.version)) === '0.3.0');
 
   // how + settings overlays
   await page.locator('#how-btn').click();
@@ -143,6 +143,24 @@ try {
   await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
   s = await state();
   check('solver line wins dock VI in par', s.status === 'won' && s.turn === LEVELS[5].par);
+
+  // deep link to dock XII (M3 finale dock) + solver line wins it
+  await game.goto('?level=12');
+  s = await state();
+  check('deep link ?level=12 starts dock XII',
+    s.level === 12 && s.mode === 'playing' && s.par === LEVELS[11].par);
+  await page.evaluate((actions) => {
+    window.__drydock.start(12);
+    for (const a of actions) window.__drydock.act(a);
+  }, solve(LEVELS[11]).path);
+  await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
+  s = await state();
+  check('solver line wins dock XII in par', s.status === 'won' && s.turn === LEVELS[11].par);
+
+  // dock V gate pocket: sea-gate label carries the anchor seal
+  await game.goto('?level=5');
+  check('sea gate label emphasised',
+    /sea gate/.test(await page.locator('#gate-label').innerText()));
 
   check('zero console/page errors', game.errors.length === 0, game.errors.join(' | '));
 } finally {
