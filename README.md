@@ -12,8 +12,13 @@ gate before the tide window closes.
 ## How to play
 
 One verb: **work the sluices**. Every stone chamber holds water
-at a level from **0 to 3** — read it off the water's height and
-the gauge pips on its post. Click a chamber to choose it, then
+at a level from **0 to 3** — read it off the water's height,
+its colour, the gauge pips and the numeral badge on its post.
+Neighbouring chambers are framed cream when their water is
+equal to the barge's (she can cross) and rust when the gate
+would hold; the leak, silt and tide chambers carry floating
+harbour badges so each rule reads on the board, not only in
+the ledger. Click a chamber to choose it, then
 **E** raises its water and **Q** lowers it (or use the sluice
 wheels in the harbour ledger), one turn per notch.
 

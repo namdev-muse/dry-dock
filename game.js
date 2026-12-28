@@ -1,11 +1,11 @@
-// The Dry Dock v0.4.0 — browser shell: Three.js dawn harbour
+// The Dry Dock v0.5.0 — browser shell: Three.js dawn harbour
 // scene, harbour-ledger UI, Web Audio, particles. All rules
 // live in physics.js (pure sim); this file only animates them.
 import * as THREE from 'three';
 import {
   VERSION, ROMAN, LEVELS, createState, applyAction, levelAt,
   rankFor, isSilted, isLeakCell, tideIn, tideNext, leakIn,
-} from './physics.js?v=0.4.0';
+} from './physics.js?v=0.5.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -84,7 +84,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.22;
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   $('banner').textContent = 'The harbour glass fogged over — reload to clear it.';
@@ -92,14 +92,16 @@ canvas.addEventListener('webglcontextlost', (e) => {
 });
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf2c99b);
-scene.fog = new THREE.Fog(0xeec39c, 42, 110);
+scene.background = new THREE.Color(0xf6cf9e);
+scene.fog = new THREE.Fog(0xf0cda2, 55, 130);
 const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 260);
 
-const hemi = new THREE.HemisphereLight(0xffe3c0, 0x3d5560, 0.85);
+const hemi = new THREE.HemisphereLight(0xffe8c8, 0x4a6a72, 1.15);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffc98a, 2.5);
-sun.position.set(26, 17, -14);
+const sun = new THREE.DirectionalLight(0xffd09a, 2.6);
+// Dawn sun in the south-east: warehouse fronts and the quay
+// face the camera lit, not as black slabs (M5).
+sun.position.set(24, 21, 15);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -26; sun.shadow.camera.right = 26;
@@ -107,8 +109,8 @@ sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26;
 sun.shadow.camera.far = 90;
 sun.shadow.bias = -0.0006;
 scene.add(sun);
-const rim = new THREE.DirectionalLight(0x7fc4bd, 0.55);
-rim.position.set(-20, 10, 22);
+const rim = new THREE.DirectionalLight(0x9fd8d2, 0.8);
+rim.position.set(-20, 12, 24);
 scene.add(rim);
 
 let trauma = 0;
@@ -148,9 +150,9 @@ const stoneTex = canvasTexture((g, s) => {
   }
 });
 const quayTex = canvasTexture((g, s) => {
-  g.fillStyle = '#4c585f'; g.fillRect(0, 0, s, s);
+  g.fillStyle = '#7d8a8d'; g.fillRect(0, 0, s, s);
   for (let i = 0; i < 2600; i++) {
-    const shade = 66 + Math.floor(rnd() * 40);
+    const shade = 112 + Math.floor(rnd() * 46);
     g.fillStyle = `rgb(${shade},${shade + 8},${shade + 13})`;
     g.fillRect(rnd() * s, rnd() * s, 3, 3);
   }
@@ -186,19 +188,36 @@ const roofTex = canvasTexture((g, s) => {
   }
 });
 
+const seaTex = canvasTexture((g, s) => {
+  g.fillStyle = '#1d6a72'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 46; i++) {
+    g.strokeStyle = `rgba(190,238,230,${0.12 + rnd() * 0.3})`;
+    g.lineWidth = 2 + rnd() * 2;
+    const y = rnd() * s, x = rnd() * s, len = 26 + rnd() * 70;
+    g.beginPath(); g.moveTo(x, y);
+    g.bezierCurveTo(x + len*0.3, y - 4, x + len*0.7, y + 4, x + len, y);
+    g.stroke();
+  }
+  for (let i = 0; i < 700; i++) {
+    g.fillStyle = rnd() > 0.5 ? 'rgba(255,220,170,.14)' : 'rgba(10,50,58,.22)';
+    g.fillRect(rnd()*s, rnd()*s, 3, 2);
+  }
+});
+seaTex.repeat.set(6, 6);
 const MAT = {
   stone: new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.95 }),
-  stoneDark: new THREE.MeshStandardMaterial({ color: 0x46545e, roughness: 0.95 }),
+  stoneDark: new THREE.MeshStandardMaterial({ color: 0x64737c, roughness: 0.95 }),
+  capStone: new THREE.MeshStandardMaterial({ color: 0x828f86, roughness: 0.92 }),
   quay: new THREE.MeshStandardMaterial({ map: quayTex, roughness: 1 }),
   water: new THREE.MeshStandardMaterial({
     color: 0x1e7a78, roughness: 0.22, metalness: 0.05,
     transparent: true, opacity: 0.9, emissive: 0x0b3538, emissiveIntensity: 0.55,
   }),
   sea: new THREE.MeshStandardMaterial({
-    color: 0x1d6a72, roughness: 0.3, transparent: true, opacity: 0.94,
-    emissive: 0x103f42, emissiveIntensity: 0.5,
+    map: seaTex, color: 0xbfe0da, roughness: 0.3, transparent: true, opacity: 0.96,
+    emissive: 0x103f42, emissiveIntensity: 0.35,
   }),
-  hull: new THREE.MeshStandardMaterial({ color: 0xa83c2a, roughness: 0.62 }),
+  hull: new THREE.MeshStandardMaterial({ color: 0xc0452c, roughness: 0.55 }),
   hullDark: new THREE.MeshStandardMaterial({ color: 0x6e281a, roughness: 0.7 }),
   deck: new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.9 }),
   cabin: new THREE.MeshStandardMaterial({ color: 0xf0e3c4, roughness: 0.85 }),
@@ -207,7 +226,7 @@ const MAT = {
   iron: new THREE.MeshStandardMaterial({ color: 0x333d44, roughness: 0.55, metalness: 0.55 }),
   brass: new THREE.MeshStandardMaterial({ color: 0xc99a3c, roughness: 0.35, metalness: 0.7 }),
   rope: new THREE.MeshStandardMaterial({ color: 0xb08d57, roughness: 1 }),
-  silt: new THREE.MeshStandardMaterial({ color: 0x6d5a3e, roughness: 1 }),
+  silt: new THREE.MeshStandardMaterial({ color: 0xc2a06b, roughness: 1 }),
   cream: new THREE.MeshStandardMaterial({ color: 0xf6ecd4, roughness: 0.9 }),
   lampGlow: new THREE.MeshBasicMaterial({ color: 0xffd98a }),
   pipOn: new THREE.MeshStandardMaterial({
@@ -216,7 +235,7 @@ const MAT = {
   pipOff: new THREE.MeshStandardMaterial({ color: 0x39444c, roughness: 0.8 }),
   select: new THREE.MeshBasicMaterial({ color: 0xffc95e }),
   windowLit: new THREE.MeshBasicMaterial({ color: 0xffc978 }),
-  gull: new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.9, side: THREE.DoubleSide }),
+  gull: new THREE.MeshStandardMaterial({ color: 0xd9dcd2, roughness: 0.9, side: THREE.DoubleSide }),
   cloud: new THREE.MeshStandardMaterial({
     color: 0xf7ddc2, roughness: 1, transparent: true, opacity: 0.92,
   }),
@@ -242,6 +261,53 @@ function glowSprite(scale, opacity = 0.8) {
   }));
   sp.scale.set(scale, scale, 1);
   return sp;
+}
+
+// Canvas-drawn harbour badges: level numerals and system
+// markers that read at play zoom (M5 legibility pass).
+function badgeSprite(draw, scale = 0.62) {
+  const tex = canvasTexture((g, s) => {
+    g.clearRect(0, 0, s, s);
+    g.beginPath(); g.arc(s/2, s/2, s*0.44, 0, Math.PI*2);
+    g.fillStyle = '#f6ecd4'; g.fill();
+    g.lineWidth = s*0.055; g.strokeStyle = '#a83c2a'; g.stroke();
+    g.beginPath(); g.arc(s/2, s/2, s*0.36, 0, Math.PI*2);
+    g.lineWidth = s*0.02; g.strokeStyle = '#b08d57'; g.stroke();
+    draw(g, s);
+  }, 128);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false,
+  }));
+  sp.scale.set(scale, scale, 1);
+  return sp;
+}
+const levelBadgeTex = [0,1,2,3].map((n) => badgeSprite((g,s)=>{
+  g.fillStyle = '#1f6f6b'; g.font = `900 ${s*0.52}px Georgia, serif`;
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(String(n), s/2, s/2 + s*0.03);
+}, 0.58).material.map);
+function systemBadge(kind) {
+  return badgeSprite((g,s)=>{
+    if (kind==='leak') {
+      g.fillStyle='#1f8a94'; g.beginPath();
+      g.moveTo(s/2, s*0.24);
+      g.bezierCurveTo(s*0.68,s*0.52,s*0.7,s*0.62,s*0.62,s*0.72);
+      g.bezierCurveTo(s*0.54,s*0.82,s*0.46,s*0.82,s*0.38,s*0.72);
+      g.bezierCurveTo(s*0.3,s*0.62,s*0.32,s*0.52,s/2,s*0.24);
+      g.fill();
+    } else if (kind==='silt') {
+      g.fillStyle='#a87f45'; g.beginPath();
+      g.moveTo(s*0.22,s*0.74); g.lineTo(s*0.46,s*0.34);
+      g.lineTo(s*0.6,s*0.56); g.lineTo(s*0.7,s*0.44);
+      g.lineTo(s*0.82,s*0.74); g.closePath(); g.fill();
+    } else { // tide anchor
+      g.strokeStyle='#a83c2a'; g.lineWidth=s*0.07; g.lineCap='round';
+      g.beginPath(); g.moveTo(s/2,s*0.3); g.lineTo(s/2,s*0.74); g.stroke();
+      g.beginPath(); g.moveTo(s*0.34,s*0.44); g.lineTo(s*0.66,s*0.44); g.stroke();
+      g.beginPath(); g.arc(s/2,s*0.58,s*0.22,0.15*Math.PI,0.85*Math.PI); g.stroke();
+      g.beginPath(); g.arc(s/2,s*0.27,s*0.07,0,Math.PI*2); g.stroke();
+    }
+  }, 0.78);
 }
 
 // ---------------- world building ----------------
@@ -293,11 +359,18 @@ function buildBarge() {
   const coil = mesh(new THREE.TorusGeometry(0.16, 0.055, 8, 20), MAT.rope, 0.78, 0.33, 0.24);
   coil.rotation.x = Math.PI / 2;
   b.add(coil);
-  // mast + lantern
-  b.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.35, 8), MAT.timber, 0.72, 0.95, -0.28));
-  const lantern = mesh(new THREE.SphereGeometry(0.1, 12, 10), MAT.lampGlow, 0.72, 1.66, -0.28, false);
+  // cream waterline stripe so the hull reads against teal
+  b.add(mesh(new THREE.BoxGeometry(1.58, 0.1, 1.0), MAT.cream, 0, 0.14, 0));
+  // mast + lantern + rust pennant: the hero silhouette must
+  // read from anywhere on the board (M5)
+  b.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.9, 8), MAT.timber, 0.72, 1.2, -0.28));
+  const lantern = mesh(new THREE.SphereGeometry(0.14, 12, 10), MAT.lampGlow, 0.72, 2.18, -0.28, false);
   b.add(lantern);
-  const glow = glowSprite(1.15, 0.75);
+  const flag = mesh(new THREE.ConeGeometry(0.2, 0.85, 4), MAT.hull, 1.12, 2.05, -0.28, false);
+  flag.rotation.z = -Math.PI / 2; flag.scale.z = 0.18;
+  b.add(flag);
+  b.userData.flag = flag;
+  const glow = glowSprite(1.7, 0.85);
   glow.position.copy(lantern.position);
   b.add(glow);
   b.userData.chimney = chimney;
@@ -306,10 +379,10 @@ function buildBarge() {
 
 function buildWheel() {
   const w = new THREE.Group();
-  const rimT = mesh(new THREE.TorusGeometry(0.3, 0.045, 8, 24), MAT.hull);
+  const rimT = mesh(new THREE.TorusGeometry(0.24, 0.04, 8, 24), MAT.iron);
   w.add(rimT);
   for (let i = 0; i < 3; i++) {
-    const spoke = mesh(new THREE.BoxGeometry(0.58, 0.05, 0.05), MAT.hullDark);
+    const spoke = mesh(new THREE.BoxGeometry(0.46, 0.045, 0.045), MAT.hull);
     spoke.rotation.z = (i * Math.PI) / 3;
     w.add(spoke);
   }
@@ -331,11 +404,14 @@ function buildWorld(lvl) {
   const hitMeshes = [];
   const leakDrips = [];
   const siltMeshes = new Map(); // "x,y" -> mound group, hidden once cleared
+  const badges = new Map(); // "x,y" -> level numeral sprite
+  const markers = []; // floating leak/silt/tide badges (bobbed)
+  const foamFrames = new Map();
   const boardW = parsed.w * CELL;
   const boardH = parsed.h * CELL;
 
   // quay apron + harbour sea beyond the gate (east) and south
-  const quay = mesh(new THREE.BoxGeometry(boardW + 22, 0.5, boardH + 18), MAT.quay, -3, -0.82, 1);
+  const quay = mesh(new THREE.BoxGeometry(boardW + 20, 0.5, boardH + 13), MAT.quay, -3, -0.82, -1.2);
   quay.material = MAT.quay;
   group.add(quay);
   const sea = mesh(new THREE.PlaneGeometry(90, 70), MAT.sea, boardW / 2 + 34, -0.66, 6, false);
@@ -357,13 +433,34 @@ function buildWorld(lvl) {
     water.receiveShadow = false;
     group.add(water);
     waters.set(c.x + ',' + c.y, water);
+    // foam edge riding the water surface: level height reads
+    // against the stone at a glance (M5)
+    const foam = new THREE.Group();
+    const foamMat = new THREE.MeshBasicMaterial({
+      color: 0xeaf7ee, transparent: true, opacity: 0.85, depthWrite: false });
+    for (const [fx, fz, w, d] of [
+      [0,-0.86,CELL-0.14,0.09],[0,0.86,CELL-0.14,0.09],
+      [-0.86,0,0.09,CELL-0.14],[0.86,0,0.09,CELL-0.14]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(w,0.035,d), foamMat);
+      bar.position.set(fx,0,fz); foam.add(bar);
+    }
+    foam.position.set(p.x, waterY(c.level)+0.07, p.z);
+    group.add(foam);
+    foamFrames.set(c.x + ',' + c.y, foam);
+    // level numeral badge over the gauge post
+    const badge = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: levelBadgeTex[c.level], transparent: true, depthWrite: false }));
+    badge.scale.set(0.58,0.58,1);
+    badge.position.set(p.x + 0.82, 1.62, p.z - 0.82);
+    group.add(badge);
+    badges.set(c.x + ',' + c.y, badge);
     // gauge post with level pips (NE corner)
-    const post = mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.1, 8), MAT.timber,
-      p.x + 0.82, 0.1, p.z - 0.82);
+    const post = mesh(new THREE.CylinderGeometry(0.055, 0.065, 2.5, 8), MAT.timber,
+      p.x + 0.82, 0.25, p.z - 0.82);
     group.add(post);
     const pipMeshes = [];
     for (let i = 0; i < 3; i++) {
-      const pip = mesh(new THREE.BoxGeometry(0.22, 0.16, 0.22),
+      const pip = mesh(new THREE.BoxGeometry(0.3, 0.2, 0.3),
         i < c.level ? MAT.pipOn : MAT.pipOff,
         p.x + 0.82, -0.12 + i * 0.46, p.z - 0.82, false);
       group.add(pip);
@@ -416,8 +513,19 @@ function buildWorld(lvl) {
         }), p.x - 0.6, -0.86, p.z - 0.3, false);
       ripple.rotation.x = -Math.PI / 2;
       group.add(ripple);
+      const leakBadge = systemBadge('leak');
+      leakBadge.position.set(p.x - 0.55, 1.85, p.z - 0.3);
+      leakBadge.visible = !!lvl.rules.leak;
+      group.add(leakBadge);
+      markers.push({ sp: leakBadge, baseY: 1.85, phase: 0 });
+      const leakRing = mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0x57c4bb }), p.x, 0.95, p.z, false);
+      leakRing.rotation.x = Math.PI/2;
+      leakRing.visible = !!lvl.rules.leak;
+      group.add(leakRing);
+      markers.push({ sp: leakRing, baseY: 0.95, phase: 2, ring: true });
       for (let i = 0; i < 3; i++) {
-        const drip = mesh(new THREE.SphereGeometry(0.055, 8, 8),
+        const drip = mesh(new THREE.SphereGeometry(0.075, 8, 8),
           new THREE.MeshBasicMaterial({ color: 0x9fe8e0 }),
           p.x - 0.82, 0.5 - i * 0.45, p.z - 0.3, false);
         drip.scale.y = 1.9;
@@ -432,8 +540,8 @@ function buildWorld(lvl) {
         p.x + 0.3, -0.89, p.z + 0.42, false);
       wet.rotation.x = -Math.PI / 2;
       siltGroup.add(wet);
-      const mound = mesh(new THREE.ConeGeometry(0.68, 0.72, 14), MAT.silt,
-        p.x + 0.42, -0.62, p.z + 0.42);
+      const mound = mesh(new THREE.ConeGeometry(0.8, 0.95, 14), MAT.silt,
+        p.x + 0.42, -0.5, p.z + 0.42);
       siltGroup.add(mound);
       const mound2 = mesh(new THREE.ConeGeometry(0.46, 0.48, 12), MAT.silt,
         p.x + 0.02, -0.74, p.z + 0.66);
@@ -441,6 +549,16 @@ function buildWorld(lvl) {
       const mound3 = mesh(new THREE.ConeGeometry(0.3, 0.3, 10), MAT.silt,
         p.x + 0.68, -0.82, p.z + 0.08);
       siltGroup.add(mound3);
+      const siltBadge = systemBadge('silt');
+      siltBadge.position.set(p.x + 0.35, 1.55, p.z + 0.4);
+      siltBadge.visible = !!lvl.rules.silt;
+      siltGroup.add(siltBadge);
+      markers.push({ sp: siltBadge, baseY: 1.55, phase: 1.3 });
+      const siltRing = mesh(new THREE.TorusGeometry(0.72, 0.05, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0xc2a06b }), p.x + 0.3, 0.55, p.z + 0.42, false);
+      siltRing.rotation.x = Math.PI/2;
+      siltRing.visible = !!lvl.rules.silt;
+      siltGroup.add(siltRing);
       group.add(siltGroup);
       siltMeshes.set(c.x + ',' + c.y, siltGroup);
     }
@@ -454,7 +572,7 @@ function buildWorld(lvl) {
       const p = tileToWorld(x, y, parsed);
       const block = mesh(new THREE.BoxGeometry(CELL, 1.95, CELL), MAT.stone, p.x, -0.05, p.z);
       group.add(block);
-      const cap = mesh(new THREE.BoxGeometry(CELL + 0.12, 0.16, CELL + 0.12), MAT.stoneDark, p.x, 0.98, p.z);
+      const cap = mesh(new THREE.BoxGeometry(CELL + 0.12, 0.16, CELL + 0.12), MAT.capStone, p.x, 0.98, p.z);
       group.add(cap);
       // dressing on some quay blocks away from the action
       const r = rnd();
@@ -542,12 +660,17 @@ function buildWorld(lvl) {
   // chamber itself, rust chevrons stream east through the
   // arch, and a pale channel strip paints the way out on
   // the water — the goal chamber reads from anywhere.
-  const gateRing = mesh(new THREE.TorusGeometry(0.82, 0.075, 10, 36),
-    new THREE.MeshBasicMaterial({ color: 0xf6ecd4 }), ep.x, 1.28, ep.z, false);
+  const gateRing = mesh(new THREE.TorusGeometry(0.78, 0.05, 10, 36),
+    new THREE.MeshBasicMaterial({ color: 0xf6ecd4 }), ep.x, 1.72, ep.z, false);
   gateRing.rotation.x = Math.PI / 2;
   group.add(gateRing);
-  const gateRingInner = mesh(new THREE.TorusGeometry(0.58, 0.045, 8, 32),
-    new THREE.MeshBasicMaterial({ color: 0xc4502f }), ep.x, 1.28, ep.z, false);
+  const gateRingInner = mesh(new THREE.TorusGeometry(0.56, 0.035, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0xc4502f }), ep.x, 1.72, ep.z, false);
+  const tideBadge = systemBadge('tide');
+  tideBadge.position.set(ep.x, 2.55, ep.z);
+  tideBadge.visible = !!lvl.rules.tide;
+  group.add(tideBadge);
+  markers.push({ sp: tideBadge, baseY: 2.55, phase: 0.7 });
   gateRingInner.rotation.x = Math.PI / 2;
   group.add(gateRingInner);
   const channel = mesh(new THREE.BoxGeometry(3.4, 0.04, 1.05),
@@ -557,9 +680,9 @@ function buildWorld(lvl) {
   group.add(channel);
   const gateChevrons = [];
   for (let i = 0; i < 3; i++) {
-    const ch = mesh(new THREE.ConeGeometry(0.44, 0.9, 4),
+    const ch = mesh(new THREE.ConeGeometry(0.3, 0.65, 4),
       new THREE.MeshBasicMaterial({ color: 0xc4502f }),
-      ep.x + 0.1 + i * 0.85, 1.28, ep.z, false);
+      ep.x + 0.1 + i * 0.85, 1.72, ep.z, false);
     ch.rotation.z = -Math.PI / 2;
     ch.scale.z = 0.5;
     gateChevrons.push(ch);
@@ -580,16 +703,46 @@ function buildWorld(lvl) {
   selFrame.position.y = 1.06;
   group.add(selFrame);
 
+  // neighbour preview frames: cream = equal water, she can
+  // cross; rust = the gate would hold (preview before commit)
+  const neighbourFrames = [];
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0xf6ecd4 });
+    for (const [fx, fz, w, d] of [
+      [0,-0.92,CELL-0.1,0.1],[0,0.92,CELL-0.1,0.1],
+      [-0.92,0,0.1,CELL-0.1],[0.92,0,0.1,CELL-0.1]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(w,0.07,d), mat);
+      bar.position.set(fx,0,fz); f.add(bar);
+    }
+    f.userData.mat = mat;
+    f.visible = false;
+    group.add(f);
+    neighbourFrames.push(f);
+  }
+
   const barge = buildBarge();
-  barge.scale.setScalar(1.16);
+  barge.scale.setScalar(1.24);
   group.add(barge);
 
   // ---- harbour backdrop: warehouses, cranes, lamps, lighthouse
   const backdrop = new THREE.Group();
+  const warehouseCols = [0xb08a68, 0xa4715c, 0x8d9a94, 0xc0a075, 0x9a7d6b];
+  let warehouseIdx = 0;
   const warehouse = (x, z, w, h, d, rotY) => {
     const g = new THREE.Group();
+    const wallCol = warehouseCols[warehouseIdx++ % warehouseCols.length];
     g.add(mesh(new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshStandardMaterial({ color: 0x77675c, roughness: 0.95 }), 0, h / 2 - 1, 0));
+      new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.95 }), 0, h / 2 - 1, 0));
+    // cream cornice + stone plinth + big harbour doors
+    g.add(mesh(new THREE.BoxGeometry(w + 0.3, 0.32, d + 0.3), MAT.cream, 0, h - 1.05, 0));
+    g.add(mesh(new THREE.BoxGeometry(w + 0.25, 0.7, d + 0.25), MAT.stone, 0, -0.75, 0));
+    for (let i = 0; i < Math.max(1, Math.floor(w / 3.4)); i++) {
+      const dx = -w/2 + 1.9 + i * 3.4;
+      g.add(mesh(new THREE.BoxGeometry(1.7, 2.3, 0.1), MAT.timber, dx, 0.15, d/2 + 0.04));
+      g.add(mesh(new THREE.BoxGeometry(1.9, 0.22, 0.14), MAT.cream, dx, 1.4, d/2 + 0.05));
+    }
+    g.add(mesh(new THREE.BoxGeometry(0.55, 1.5, 0.55), MAT.stone, w/2 - 1.1, h + 0.35, 0));
     for (const s of [-1, 1]) {
       const slab = mesh(new THREE.BoxGeometry(w + 0.7, 0.22, d * 0.68), MAT.roof,
         0, h - 0.55 + d * 0.14, s * d * 0.24);
@@ -600,7 +753,7 @@ function buildWorld(lvl) {
       for (let j = 0; j < Math.floor(h / 1.7); j++) {
         if (rnd() < 0.45) continue;
         g.add(mesh(new THREE.BoxGeometry(0.55, 0.75, 0.06), MAT.windowLit,
-          -w / 2 + 1 + i * 1.6, 0.6 + j * 1.7, d / 2 + 0.03, false));
+          -w / 2 + 1 + i * 1.6, 2.1 + j * 1.55, d / 2 + 0.03, false));
       }
     }
     g.position.set(x, 0, z);
@@ -671,16 +824,52 @@ function buildWorld(lvl) {
     clouds.push(cloud);
     backdrop.add(cloud);
   }
+  // gradient dawn sky dome + far headland silhouette
+  const skyTex = canvasTexture((g, sz) => {
+    const grad = g.createLinearGradient(0, 0, 0, sz);
+    grad.addColorStop(0, '#7fb3b8');
+    grad.addColorStop(0.42, '#e8c9a0');
+    grad.addColorStop(0.62, '#f7cf9e');
+    grad.addColorStop(1, '#f2bd8a');
+    g.fillStyle = grad; g.fillRect(0, 0, sz, sz);
+  }, 256);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 14),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+  sky.position.y = 6;
+  backdrop.add(sky);
+  for (const [hx, hz, hw, hh] of [[-46,-52,44,9],[18,-58,52,12],[62,-40,36,8]]) {
+    const hill = mesh(new THREE.ConeGeometry(hw/2, hh, 7),
+      new THREE.MeshStandardMaterial({ color: 0x6d857f, roughness: 1, flatShading: true }),
+      hx, hh/2 - 2.5, hz, false);
+    hill.scale.z = 0.42;
+    backdrop.add(hill);
+  }
   const sunSprite = glowSprite(30, 0.95);
   sunSprite.position.set(52, 13, -46);
   backdrop.add(sunSprite);
+  // foreground quay dressing: plank walkway + cargo waiting
+  const walk = mesh(new THREE.BoxGeometry(boardW + 8, 0.14, 2.2), MAT.deck,
+    0, -0.5, boardH / 2 + 3.4);
+  group.add(walk);
+  for (let i = 0; i < 7; i++) {
+    const fx = -boardW/2 + 1 + i * (boardW / 6) + (rnd() - 0.5);
+    if (i % 2 === 0) {
+      group.add(mesh(new THREE.BoxGeometry(0.85,0.85,0.85), MAT.deck, fx, -0.12, boardH/2 + 4.9));
+      const top = mesh(new THREE.BoxGeometry(0.62,0.62,0.62), MAT.deck, fx + 0.12, 0.62, boardH/2 + 4.85);
+      top.rotation.y = 0.4; group.add(top);
+    } else {
+      group.add(mesh(new THREE.CylinderGeometry(0.36,0.32,0.85,12), MAT.timber, fx, -0.14, boardH/2 + 4.9));
+      const coil = mesh(new THREE.TorusGeometry(0.42,0.13,8,20), MAT.rope, fx + 0.85, -0.48, boardH/2 + 3.2);
+      coil.rotation.x = Math.PI/2; group.add(coil);
+    }
+  }
   group.add(backdrop);
 
   // gulls
   const gulls = [];
   for (let i = 0; i < 7; i++) {
     const gull = new THREE.Group();
-    const wingGeo = new THREE.ConeGeometry(0.16, 1.05, 4);
+    const wingGeo = new THREE.ConeGeometry(0.13, 0.8, 4);
     const wl = mesh(wingGeo, MAT.gull, -0.5, 0, 0, false);
     wl.rotation.z = Math.PI / 2.25;
     wl.scale.z = 0.25;
@@ -691,7 +880,7 @@ function buildWorld(lvl) {
     gull.add(mesh(new THREE.SphereGeometry(0.17, 10, 8), MAT.gull, 0, 0, 0, false));
     gulls.push({
       gull, wl, wr,
-      radius: 13 + rnd() * 15, height: 8.5 + rnd() * 5,
+      radius: 16 + rnd() * 14, height: 12 + rnd() * 5,
       speed: 0.1 + rnd() * 0.12, phase: rnd() * Math.PI * 2,
     });
     group.add(gull);
@@ -702,6 +891,7 @@ function buildWorld(lvl) {
     group, waters, pips, wheels, hitMeshes, barge, selFrame, chevron,
     gulls, clouds, sea, seaSouth, parsed, leakDrips, siltMeshes, gateFloat, pennant,
     gateRing, gateRingInner, gateChevrons, gateChannel: channel, gateEp: ep,
+    badges, markers, foamFrames, neighbourFrames,
     bargePos: new THREE.Vector3(), bargeYaw: 0, targetYaw: 0,
   };
   syncActors(true);
@@ -717,8 +907,8 @@ function frameCamera() {
     camPos.set(-3.5, dist * 0.78, dist * 0.98);
     camTarget.set(-4.2, 0, 0.5);
   } else {
-    camPos.set(1.2, dist * 0.8, dist * 0.98);
-    camTarget.set(0.6, 0, 0.6);
+    camPos.set(1.2, dist * 0.94, dist * 0.84);
+    camTarget.set(0.6, 0, 0.2);
   }
 }
 
@@ -726,7 +916,7 @@ function syncActors(snap = false) {
   if (!world || !state) return;
   const p = tileToWorld(state.x, state.y, world.parsed);
   const lvl = levelAt(state, state.x, state.y);
-  const target = new THREE.Vector3(p.x, waterY(lvl) + 0.32, p.z);
+  const target = new THREE.Vector3(p.x, waterY(lvl) + 0.4, p.z);
   if (snap) {
     world.bargePos.copy(target);
     world.barge.position.copy(target);
@@ -742,11 +932,29 @@ function syncActors(snap = false) {
     world.pips.get(key).forEach((pip, i) => {
       pip.material = i < lvlNow ? MAT.pipOn : MAT.pipOff;
     });
-    // water deepens in colour as it rises: pale shallows at
-    // level 0 to deep teal at level 3, readable at a glance.
-    const shallow = new THREE.Color(0x8fd0c2);
-    const deep = new THREE.Color(0x125e63);
-    world.waters.get(key).material.color.copy(shallow).lerp(deep, lvlNow / 3);
+    // four unmistakable water colours, one per level (M5)
+    const stepCols = [0xa8dcc8, 0x5db8ac, 0x1f8a8a, 0x0d4f63];
+    world.waters.get(key).material.color.setHex(stepCols[lvlNow]);
+    if (world.badges) world.badges.get(key).material.map = levelBadgeTex[lvlNow];
+    if (world.foamFrames) {
+      world.foamFrames.get(key).position.y = waterY(lvlNow) + 0.07;
+    }
+  }
+  // neighbour preview: cream frame = equal, crossable now;
+  // rust frame = unequal, the gate would hold
+  if (world.neighbourFrames) {
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    const bargeLvlNow = levelAt(state, state.x, state.y);
+    world.neighbourFrames.forEach((f, i) => {
+      const nx = state.x + dirs[i][0];
+      const ny = state.y + dirs[i][1];
+      if (!world.parsed.index.has(nx + ',' + ny)) { f.visible = false; return; }
+      const np = tileToWorld(nx, ny, world.parsed);
+      f.position.set(np.x, waterY(levelAt(state, nx, ny)) + 0.22, np.z);
+      f.userData.mat.color.setHex(
+        levelAt(state, nx, ny) === bargeLvlNow ? 0xf6ecd4 : 0xc4502f);
+      f.visible = mode === 'playing';
+    });
   }
   // cleared silt mounds vanish from the chamber (M4: the
   // clearing turn must read in the world, not just the ledger)
@@ -1252,14 +1460,14 @@ function animate() {
     if (world.gateRing) {
       const amp = save.flash ? 0 : 1;
       const bob = Math.sin(elapsed * 2.2) * 0.09 * amp;
-      world.gateRing.position.y = 1.28 + bob;
-      world.gateRingInner.position.y = 1.28 + bob;
+      world.gateRing.position.y = 1.72 + bob;
+      world.gateRingInner.position.y = 1.72 + bob;
       const breathe = 1 + Math.sin(elapsed * 2.2) * 0.07 * amp;
       world.gateRing.scale.set(breathe, breathe, 1);
       world.gateChevrons.forEach((ch, i) => {
         const f = ((elapsed * 0.55 + i / 3) % 1);
         ch.position.x = world.gateEp.x - 0.35 + f * 2.6;
-        ch.position.y = 1.28 + Math.sin(elapsed * 2.2 + i) * 0.05 * amp;
+        ch.position.y = 1.72 + Math.sin(elapsed * 2.2 + i) * 0.05 * amp;
         ch.material.opacity = 1;
       });
       const gw = world.waters.get(
@@ -1267,6 +1475,17 @@ function animate() {
       if (gw && world.gateChannel) {
         world.gateChannel.position.y = gw.position.y + 0.09;
       }
+    }
+    for (const m of world.markers || []) {
+      const amp = save.flash ? 0 : 1;
+      m.sp.position.y = m.baseY + Math.sin(elapsed * 2.4 + m.phase) * 0.09 * amp;
+      if (m.ring) {
+        const sc = 1 + Math.sin(elapsed * 2.4 + m.phase) * 0.08 * amp;
+        m.sp.scale.set(sc, sc, 1);
+      }
+    }
+    if (world.barge.userData.flag) {
+      world.barge.userData.flag.rotation.y = Math.sin(elapsed * 3.1) * 0.3;
     }
     // selection chevron bob + frame pulse
     world.chevron.position.y = 1.15 + Math.sin(elapsed * 3.2) * 0.13;

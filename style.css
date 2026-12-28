@@ -1,4 +1,4 @@
-/* The Dry Dock v0.4.0 — harbour-ledger UI kit.
+/* The Dry Dock v0.5.0 — harbour-ledger UI kit.
    Cream ledger paper, rope-rule borders, slate ink, rust-red
    seals, teal water accents. Custom-authored for this game:
    no stock buttons, no template panels. */
@@ -282,3 +282,29 @@ body {
   .overlay { justify-content: center; padding: 2vh 3vw; }
   #dock-cards { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- M5 PEAK polish ---------- */
+.title {
+  font-size: clamp(44px, 5.6vw, 62px);
+  background: linear-gradient(180deg, #3a4a54, #22303a 70%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(201,154,60,.55));
+}
+.ledger-cover { transform: rotate(-.35deg); }
+#play-btn { animation: play-glow 2.6s ease-in-out infinite; }
+@keyframes play-glow {
+  0%,100% { box-shadow: 0 7px 18px var(--shadow), inset 0 1px 0 rgba(255,255,255,.32), 0 0 0 0 rgba(201,154,60,.0); }
+  50% { box-shadow: 0 7px 22px var(--shadow), inset 0 1px 0 rgba(255,255,255,.32), 0 0 0 5px rgba(201,154,60,.28); }
+}
+.dock-card { transition: transform .12s cubic-bezier(.2,.9,.3,1.4), filter .12s ease, box-shadow .12s ease; }
+.dock-card:hover:not(:disabled) { box-shadow: 0 8px 16px rgba(60,44,20,.35); }
+.dock-card:focus-visible, .rope-btn:focus-visible, .ghost-btn:focus-visible,
+.tool-btn:focus-visible, .step-btn:focus-visible, .round-btn:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+#turn-box { width: 86px; height: 86px; padding-top: 23px; }
+#turn-count { font-size: 17px; }
+#barge-row { flex-wrap: wrap; }
+#gate-label { margin-left: 0; }
+#ledger { animation: cover-in .45s cubic-bezier(.2,.9,.25,1.15); }
+.chip.live { background: rgba(43,145,138,.14); }

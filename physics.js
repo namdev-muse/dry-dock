@@ -1,4 +1,4 @@
-// The Dry Dock v0.4.0 — pure deterministic sim.
+// The Dry Dock v0.5.0 — pure deterministic sim.
 // No DOM, no randomness: sluices, water levels, the barge,
 // the tide window, named denials and ranks live here; the
 // browser only animates them.
@@ -37,7 +37,7 @@
 // leak punishes levelling too early, silt punishes the direct
 // raise. All three bite the equal-level routing core.
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII',
   'VIII', 'IX', 'X', 'XI', 'XII'];
