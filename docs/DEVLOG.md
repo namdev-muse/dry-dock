@@ -1,5 +1,25 @@
 # The Dry Dock — devlog
 
+## v0.3.0 — M3: twelve docks, sea-gate marker (2026-12-28)
+
+- **Sea-gate chamber marker** (M2 Dock V live NO-GO fix): the
+  exit direction was illegible in the gate pocket, so the gate
+  chamber now carries a pulsing cream-and-rust ring, rust
+  chevrons streaming east through the arch, a pale channel
+  strip on the water, and a rust seal pill in the ledger
+  ("⚓ sea gate · level N"). Held still under reduced flash.
+- **Docks VII–XII open** (systems still sealed), sawtooth:
+  VII The Tide Gauge par 20 / window 30 (rest after the Braid),
+  VIII The Cracked Pound 24 / 35, IX The Silted Reach 27 / 39,
+  X The Three Rules 30 / 43, XI The Keeper's Ledger 28 / 40
+  (rest), XII The Last Tide 35 / 50 (spike). Layouts varied per
+  dock; leak/silt tell cells sit on each dock's solver route so
+  M4 unsealing binds where the player actually rows. Pars exact
+  by Dijkstra, replayed through the sim; all bot gates extended
+  to twelve docks.
+- Tests: smoke 89, bot 146, tail-check 38, render-check with
+  dock XII deep link + solver-line win and gate-label check.
+
 ## v0.2.0 — M2: six docks, sawtooth pacing (2026-12-28)
 
 - **Docks IV–VI open**, solver-certified, sawtooth after the
