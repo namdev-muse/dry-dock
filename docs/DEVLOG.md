@@ -1,5 +1,29 @@
 # The Dry Dock — devlog
 
+## v0.5.0 — M5: PEAK graphics + legibility pass (2026-12-28)
+
+- **Legibility first** (the M4 live NO-GO): every chamber now
+  carries a level-numeral badge over its gauge post, four
+  unmistakable water colours, and a foam edge riding the
+  surface. Neighbouring chambers frame cream when equal to
+  the barge (crossable) and rust when the gate would hold —
+  preview before commit, never an oracle. Leak/silt/tide
+  chambers carry floating harbour badges (droplet / mound /
+  anchor) plus pulsing rings; silt mounds are bigger and
+  sand-coloured against the teal.
+- **Hero + world**: barge scaled up with a taller mast,
+  rust pennant, bigger lantern and cream waterline stripe;
+  dawn sun moved south-east so warehouse fronts (now varied
+  brick/ochre/slate with cornices, doors, chimneys) read lit
+  instead of black slabs; gradient sky dome, far headlands,
+  lighter quay with plank walkway and foreground cargo;
+  steeper play camera so the board, not the apron, fills
+  the frame. Sluice wheels shrunk and iron-rimmed so forty
+  red wheels stop shouting over the water.
+- **Menu/HUD**: gradient title treatment, glowing primary
+  action, focus rings, larger turn stamp, sea-gate pill on
+  its own ledger row.
+
 ## v0.4.0 — M4: the depth unsealed (2026-12-28)
 
 - **Tide VII, leak VIII, silt IX, all three X–XII.** The tells
