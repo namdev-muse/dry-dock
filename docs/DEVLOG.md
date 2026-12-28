@@ -1,0 +1,55 @@
+# The Dry Dock — devlog
+
+## v0.1.0 — M1 core (2026-12-28, prebuilt locally by the chain)
+
+The seventy-second game, and the second 3D game of its loop.
+Dawn stone dry-dock identity: slate stone chambers, teal water,
+rust-red cargo barge, cream harbour-ledger UI with rope-rule
+borders and serif display type.
+
+- **One verb: work the sluices.** Each chamber holds water at
+  level 0–3 (water height, colour depth and gauge pips all read
+  it). Click a chamber to choose it; **E/Q** (or the ledger
+  sluice wheels, **+/−**) raise/lower it one turn per notch,
+  clamped 0–3 with named free denials at the limits. The barge
+  crosses between adjacent chambers only at **equal levels** —
+  unequal water is a named, free denial ("the gate holds: levels
+  differ 2 to 1") and the clicked chamber stays chosen so the
+  fix is one keypress away. Win: reach the sea gate before the
+  tide window (turn limit) closes. Rank S/A/B vs solver par.
+  R restart, P pause, M mute, `.` wait, arrow keys / compass /
+  click to move, Shift-click to choose without moving.
+- **3 solver-certified docks:** I The First Sluice par 10 /
+  window 18, II The Two Basins par 15 / 24, III The Long Pound
+  par 17 / 27. Par is exact by Dijkstra over (chamber, crossing
+  level) — in the sealed game a shortest line is a simple path
+  with a level profile — cross-checked against brute-force BFS
+  over the full sim state (Dock I own+neighbour sluices; 12
+  generated small docks unrestricted) and replayed through the
+  real sim. Full-state A* over position + levels vector is kept
+  in `solve()` for when the depth systems bind and timing breaks
+  the simple-path argument.
+- **Bot gates:** random (0/300 wins per dock), no-input, greedy
+  move-toward-exit-only, sluice-spam and raise-to-3-and-charge
+  bots all lose all three docks.
+- **Depth systems bound + smoke-tested in the sim, sealed in the
+  UI** as `?` chips with tells drawn (tide gauge at the sea
+  gate, cracked leaking chamber with puddle, silt mounds):
+  tide forces the gate chamber's level on a schedule, leak
+  drains a marked chamber every N turns, silt makes the first
+  raise clear silt instead of lifting water. They unseal one at
+  a time at M4 (VII/VIII/IX, combined X–XII).
+- Harbour-ledger menu over the live animated dock (gulls, chimney
+  smoke, drifting dawn clouds, lamp glow, lighthouse), 12 ledger
+  cards (I–III open, IV–XII sealed), how/settings/pause/end
+  overlays, splash particles and spinning sluice wheels, Web
+  Audio blips and splashes, `?level=N&unlock=1` deep link for
+  playtests (not in player UI).
+- Tests green locally: smoke 48, bot 35, tail-check, render-check
+  37 (headless, incl. portrait + ultrawide, zero console errors),
+  16 screenshots captured and eye-checked. Three.js 0.160.0 via
+  unpkg import map (jsdelivr bot-walls this network), ACES +
+  soft shadows, DPR cap 2, desktop-first.
+
+Next: M2 expands to 6 docks; the first milestone run creates the
+repo, enables Pages, uploads this tree and live-playtests Dock I.
