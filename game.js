@@ -1,11 +1,11 @@
-// The Dry Dock v0.1.0 — browser shell: Three.js dawn harbour
+// The Dry Dock v0.2.0 — browser shell: Three.js dawn harbour
 // scene, harbour-ledger UI, Web Audio, particles. All rules
 // live in physics.js (pure sim); this file only animates them.
 import * as THREE from 'three';
 import {
   VERSION, ROMAN, LEVELS, createState, applyAction, levelAt,
   rankFor, isSilted, isLeakCell,
-} from './physics.js?v=0.1.0';
+} from './physics.js?v=0.2.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -329,6 +329,7 @@ function buildWorld(lvl) {
   const pips = new Map();
   const wheels = new Map();
   const hitMeshes = [];
+  const leakDrips = [];
   const boardW = parsed.w * CELL;
   const boardH = parsed.h * CELL;
 
@@ -385,24 +386,59 @@ function buildWorld(lvl) {
     hit.userData = { x: c.x, y: c.y };
     group.add(hit);
     hitMeshes.push(hit);
-    // depth-system tells (sealed at M1, drawn but not binding)
+    // depth-system tells (sealed until VII-IX, drawn loud from
+    // M2 so the unsealing reads as recognition, not surprise):
+    // a cracked wall weeping a drip stream into a rippling
+    // puddle, and silt mounds big enough to foul a sluice.
     if (isLeakCell(lvl, c.x, c.y)) {
-      const crack = mesh(new THREE.BoxGeometry(0.07, 1.15, 0.07), MAT.iron,
-        p.x - 0.9, 0.05, p.z - 0.3, false);
-      crack.rotation.z = 0.16;
+      const crack = mesh(new THREE.BoxGeometry(0.11, 1.5, 0.11), MAT.iron,
+        p.x - 0.92, 0.12, p.z - 0.3, false);
+      crack.rotation.z = 0.18;
       group.add(crack);
-      const puddle = mesh(new THREE.CircleGeometry(0.42, 18), MAT.sea,
-        p.x - 0.62, -0.88, p.z - 0.3, false);
+      const crack2 = mesh(new THREE.BoxGeometry(0.08, 0.85, 0.08), MAT.iron,
+        p.x - 0.78, -0.28, p.z - 0.3, false);
+      crack2.rotation.z = -0.42;
+      group.add(crack2);
+      const stain = mesh(new THREE.BoxGeometry(0.3, 1.35, 0.04),
+        new THREE.MeshStandardMaterial({
+          color: 0x2e4a4a, roughness: 0.35, transparent: true, opacity: 0.55,
+        }), p.x - 0.95, -0.1, p.z - 0.3, false);
+      group.add(stain);
+      const puddle = mesh(new THREE.CircleGeometry(0.58, 20), MAT.sea,
+        p.x - 0.6, -0.88, p.z - 0.3, false);
       puddle.rotation.x = -Math.PI / 2;
       group.add(puddle);
+      const ripple = mesh(new THREE.RingGeometry(0.2, 0.27, 24),
+        new THREE.MeshBasicMaterial({
+          color: 0xbfeee8, transparent: true, opacity: 0.75,
+          side: THREE.DoubleSide,
+        }), p.x - 0.6, -0.86, p.z - 0.3, false);
+      ripple.rotation.x = -Math.PI / 2;
+      group.add(ripple);
+      for (let i = 0; i < 3; i++) {
+        const drip = mesh(new THREE.SphereGeometry(0.055, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0x9fe8e0 }),
+          p.x - 0.82, 0.5 - i * 0.45, p.z - 0.3, false);
+        drip.scale.y = 1.9;
+        group.add(drip);
+        leakDrips.push({ drip, phase: i / 3, top: 0.62, bottom: -0.84 });
+      }
     }
     if ((lvl.siltCells || []).some(([sx, sy]) => sx === c.x && sy === c.y)) {
-      const mound = mesh(new THREE.ConeGeometry(0.52, 0.5, 14), MAT.silt,
-        p.x + 0.45, -0.72, p.z + 0.45);
+      const wet = mesh(new THREE.CircleGeometry(0.78, 20),
+        new THREE.MeshStandardMaterial({ color: 0x4a3d2a, roughness: 0.45 }),
+        p.x + 0.3, -0.89, p.z + 0.42, false);
+      wet.rotation.x = -Math.PI / 2;
+      group.add(wet);
+      const mound = mesh(new THREE.ConeGeometry(0.68, 0.72, 14), MAT.silt,
+        p.x + 0.42, -0.62, p.z + 0.42);
       group.add(mound);
-      const mound2 = mesh(new THREE.ConeGeometry(0.34, 0.34, 12), MAT.silt,
-        p.x + 0.12, -0.8, p.z + 0.62);
+      const mound2 = mesh(new THREE.ConeGeometry(0.46, 0.48, 12), MAT.silt,
+        p.x + 0.02, -0.74, p.z + 0.66);
       group.add(mound2);
+      const mound3 = mesh(new THREE.ConeGeometry(0.3, 0.3, 10), MAT.silt,
+        p.x + 0.68, -0.82, p.z + 0.08);
+      group.add(mound3);
     }
   }
 
@@ -471,12 +507,31 @@ function buildWorld(lvl) {
   const gateGlow = glowSprite(1.7, 0.8);
   gateGlow.position.copy(gateLamp.position);
   group.add(gateGlow);
-  const gauge = mesh(new THREE.BoxGeometry(0.1, 2.0, 0.42), MAT.cream, ep.x + 0.62, 0.35, ep.z - 1.05);
+  // marked tide gauge: cream board, four level bands in the
+  // water colours, rust ticks and a brass float riding the
+  // gate chamber's own level (M2: marked, still sealed).
+  const gauge = mesh(new THREE.BoxGeometry(0.12, 2.3, 0.56), MAT.cream, ep.x + 0.62, 0.42, ep.z - 1.05);
   group.add(gauge);
+  const bandCols = [0x8fd0c2, 0x57b8ae, 0x2b918a, 0x125e63];
   for (let i = 0; i < 4; i++) {
-    group.add(mesh(new THREE.BoxGeometry(0.06, 0.07, 0.3), MAT.hull,
-      ep.x + 0.55, -0.42 + i * 0.46, ep.z - 1.05, false));
+    group.add(mesh(new THREE.BoxGeometry(0.07, 0.34, 0.4),
+      new THREE.MeshStandardMaterial({ color: bandCols[i], roughness: 0.5 }),
+      ep.x + 0.54, -0.42 + i * 0.46, ep.z - 1.05, false));
+    group.add(mesh(new THREE.BoxGeometry(0.08, 0.08, 0.52), MAT.hull,
+      ep.x + 0.53, -0.62 + i * 0.46, ep.z - 1.05, false));
   }
+  const gateFloat = mesh(new THREE.SphereGeometry(0.14, 12, 10), MAT.brass,
+    ep.x + 0.4, waterY(lvl.exitLevel), ep.z - 1.05, false);
+  group.add(gateFloat);
+  // rust pennant over the arch: the way out reads from anywhere
+  const flagPole = mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.5, 8), MAT.timber,
+    ep.x + 0.95, 3.25, ep.z);
+  group.add(flagPole);
+  const pennant = mesh(new THREE.ConeGeometry(0.3, 1.15, 4), MAT.hull,
+    ep.x + 1.55, 3.78, ep.z, false);
+  pennant.rotation.z = -Math.PI / 2;
+  pennant.scale.z = 0.16;
+  group.add(pennant);
 
   // selection frame + chevron
   const selFrame = new THREE.Group();
@@ -612,7 +667,7 @@ function buildWorld(lvl) {
   scene.add(group);
   world = {
     group, waters, pips, wheels, hitMeshes, barge, selFrame, chevron,
-    gulls, clouds, sea, seaSouth, parsed,
+    gulls, clouds, sea, seaSouth, parsed, leakDrips, gateFloat, pennant,
     bargePos: new THREE.Vector3(), bargeYaw: 0, targetYaw: 0,
   };
   syncActors(true);
@@ -1100,6 +1155,23 @@ function animate() {
       }
     }
     for (const entry of world.wheels.values()) entry.spin *= Math.pow(0.02, dt);
+    // leak tell: drips fall from the crack into the puddle;
+    // the gate float rides the gate chamber's water; the
+    // pennant flutters over the way out.
+    for (const d of world.leakDrips || []) {
+      const f = (elapsed * 0.85 + d.phase) % 1;
+      d.drip.position.y = d.top + (d.bottom - d.top) * f * f;
+      d.drip.visible = f < 0.94;
+    }
+    if (world.gateFloat && state) {
+      const gateWater = world.waters.get(
+        world.parsed.exit.x + ',' + world.parsed.exit.y);
+      if (gateWater) world.gateFloat.position.y = gateWater.position.y + 0.1;
+    }
+    if (world.pennant) {
+      world.pennant.rotation.y = Math.sin(elapsed * 2.6) * 0.28;
+      world.pennant.scale.y = 1 + Math.sin(elapsed * 3.4) * 0.06;
+    }
     // selection chevron bob + frame pulse
     world.chevron.position.y = 1.15 + Math.sin(elapsed * 3.2) * 0.13;
     world.chevron.rotation.y = elapsed * 1.4;

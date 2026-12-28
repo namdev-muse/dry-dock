@@ -34,23 +34,28 @@ mutes, **.** waits a turn.
 
 ## The docks
 
-Three docks are open in this first release, each solver-certified:
+Six docks are open, each solver-certified, paced as a sawtooth —
+a rest after the Long Pound, then the climb:
 
 | Dock | Name | Par | Tide window |
 |---|---|---|---|
 | I | The First Sluice | 10 | 18 |
 | II | The Two Basins | 15 | 24 |
 | III | The Long Pound | 17 | 27 |
+| IV | The Resting Pound | 14 | 22 |
+| V | The Drowned Stair | 20 | 30 |
+| VI | The Keeper's Braid | 25 | 36 |
 
-Nine more docks wait sealed in the ledger. Three harbour rules
-are already drawn in the stone — a tide gauge at the sea gate, a
-cracked chamber wall, a mound of silt — and will unseal one at a
+Six more docks wait sealed in the ledger. Three harbour rules
+are already drawn in the stone — a marked tide gauge at the sea
+gate with its brass float, a cracked chamber wall weeping into a
+puddle, a mound of silt — and will unseal one at a
 time in later docks: the **tide** forcing the gate chamber's
 level on its own schedule, a **leak** draining a chamber turn by
 turn, and **silt** that must be cleared before a chamber will
 rise.
 
-![Dock III — The Long Pound](docs/screenshots/dock3-1280x720.png)
+![Dock VI — The Keeper's Braid, mid-line](docs/screenshots/dock6-mid-1280x720.png)
 
 ## About the build
 
@@ -61,8 +66,9 @@ rise.
 - Pars are exact: a Dijkstra solver over chamber + crossing
   level, cross-checked against brute-force BFS over the full sim
   state and replayed through the real sim in `tests/bot.js`.
-  Random, no-input, greedy move-only, sluice-spam and
-  raise-to-3-and-charge bots all lose every dock.
+  Random, no-input, greedy move-only, sluice-spam,
+  raise-to-3-and-charge and lower-to-0-and-charge bots all lose
+  every dock.
 - Three.js 0.160.0 (pinned, unpkg import map), no build step,
   ACES tone mapping, soft shadows, DPR capped at 2, desktop-first.
 - Custom-authored harbour-ledger UI: cream ledger paper,

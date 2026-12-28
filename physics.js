@@ -1,4 +1,4 @@
-// The Dry Dock v0.1.0 — pure deterministic sim.
+// The Dry Dock v0.2.0 — pure deterministic sim.
 // No DOM, no randomness: sluices, water levels, the barge,
 // the tide window, named denials and ranks live here; the
 // browser only animates them.
@@ -37,7 +37,7 @@
 // leak punishes levelling too early, silt punishes the direct
 // raise. All three bite the equal-level routing core.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII',
   'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -99,6 +99,60 @@ export const LEVELS = [
     tideEvery: 5, tideLevels: [3, 2, 1, 2],
     leakEvery: 4, leakCells: [[5, 3]],
     siltCells: [[7, 4], [2, 5]],
+  },
+  {
+    n: 4, name: 'The Resting Pound', place: 'A quiet ring before the climb',
+    startLevel: 1, exitLevel: 1, par: 14, limit: 22,
+    hint: 'A rest after the Long Pound: two arms round the island, one middle pound. Pick the arm whose water already agrees with you.',
+    map: [
+      '###########',
+      '#S11#222#X#',
+      '#1###2###1#',
+      '#111222111#',
+      '#2###3###0#',
+      '#222#333#00#',
+      '###########',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 6, tideLevels: [1, 2, 1, 0],
+    leakEvery: 5, leakCells: [[3, 5]],
+    siltCells: [[8, 5]],
+  },
+  {
+    n: 5, name: 'The Drowned Stair', place: 'Down first, then up',
+    startLevel: 0, exitLevel: 2, par: 20, limit: 30,
+    hint: 'The high stair is a trap for the impatient: drop to the low pound first, and the climb to the gate pays for itself.',
+    map: [
+      '###########',
+      '#S01#333#X#',
+      '#0#1#3#3#2#',
+      '#011#22222#',
+      '#3#0#1#0#1#',
+      '#330111112#',
+      '###########',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [2, 3, 2, 1],
+    leakEvery: 4, leakCells: [[5, 5]],
+    siltCells: [[7, 5]],
+  },
+  {
+    n: 6, name: "The Keeper's Braid", place: 'Three pounds, braided',
+    startLevel: 0, exitLevel: 1, par: 25, limit: 36,
+    hint: 'Three pounds braid together here. Level a crossing once and the braid lets you spend it twice — chase each gate and the window shuts.',
+    map: [
+      '############',
+      '#S01#303#11#',
+      '#0#1#2#3#1X#',
+      '#11212#2221#',
+      '#3#0#1#0#31#',
+      '#012#333#11#',
+      '############',
+    ],
+    rules: { tide: false, leak: false, silt: false },
+    tideEvery: 5, tideLevels: [1, 2, 3, 2],
+    leakEvery: 4, leakCells: [[6, 5]],
+    siltCells: [[9, 5]],
   },
 ];
 
