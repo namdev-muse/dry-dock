@@ -45,21 +45,22 @@ as a sawtooth — rests before the climbs, the whole harbour last:
 | IV | The Resting Pound | 14 | 22 |
 | V | The Drowned Stair | 20 | 30 |
 | VI | The Keeper's Braid | 25 | 36 |
-| VII | The Tide Gauge | 20 | 30 |
-| VIII | The Cracked Pound | 24 | 35 |
-| IX | The Silted Reach | 27 | 39 |
-| X | The Three Rules | 30 | 43 |
-| XI | The Keeper's Ledger | 28 | 40 |
-| XII | The Last Tide | 35 | 50 |
+| VII | The Tide Gauge | 21 | 30 |
+| VIII | The Cracked Pound | 25 | 35 |
+| IX | The Silted Reach | 28 | 39 |
+| X | The Three Rules | 32 | 43 |
+| XI | The Keeper's Ledger | 30 | 40 |
+| XII | The Last Tide | 38 | 50 |
 
-Three harbour rules
-are already drawn in the stone — a marked tide gauge at the sea
-gate with its brass float, a cracked chamber wall weeping into a
-puddle, a mound of silt — and will unseal one at a
-time in later docks: the **tide** forcing the gate chamber's
-level on its own schedule, a **leak** draining a chamber turn by
-turn, and **silt** that must be cleared before a chamber will
-rise.
+From Dock VII three harbour rules wake, one at a time — each
+already drawn in the stone since Dock I. The **tide** (VII)
+forces the sea-gate chamber to its gauge mark every few turns,
+sluices or no; the **leak** (VIII) drains the cracked chamber a
+level at a time, so water paid in early leaks away; **silt**
+(IX) makes the first raise of a mounded chamber clear the mound
+instead of lifting water. From Dock X all three bind together.
+The ledger chips count each schedule down — the line through is
+still yours to find.
 
 ![Dock VI — The Keeper's Braid, mid-line](docs/screenshots/dock6-mid-1280x720.png)
 
@@ -71,11 +72,15 @@ dock.
 
 - Pure deterministic sim in `physics.js` (no DOM, no randomness):
   sluices, equal-level gates, named free denials, tide window,
-  ranks, and the three depth systems bound behind per-dock rules
-  flags, sealed until their teaching docks.
+  ranks, and the three depth systems behind per-dock rules
+  flags, unsealed VII / VIII / IX and combined X–XII.
 - Pars are exact: a Dijkstra solver over chamber + crossing
-  level, cross-checked against brute-force BFS over the full sim
-  state and replayed through the real sim in `tests/bot.js`.
+  level for the sealed docks, and A* over the full state (with
+  an admissible sealed-distance heuristic) once the systems
+  bind — cross-checked against unrestricted brute-force BFS on
+  generated docks and replayed through the real sim in
+  `tests/bot.js`, which also proves each system load-bearing
+  (the sealed line fails every binding dock).
   Random, no-input, greedy move-only, sluice-spam,
   raise-to-3-and-charge and lower-to-0-and-charge bots all lose
   every dock.

@@ -1,11 +1,11 @@
-// The Dry Dock v0.3.0 — browser shell: Three.js dawn harbour
+// The Dry Dock v0.4.0 — browser shell: Three.js dawn harbour
 // scene, harbour-ledger UI, Web Audio, particles. All rules
 // live in physics.js (pure sim); this file only animates them.
 import * as THREE from 'three';
 import {
   VERSION, ROMAN, LEVELS, createState, applyAction, levelAt,
-  rankFor, isSilted, isLeakCell,
-} from './physics.js?v=0.3.0';
+  rankFor, isSilted, isLeakCell, tideIn, tideNext, leakIn,
+} from './physics.js?v=0.4.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -330,6 +330,7 @@ function buildWorld(lvl) {
   const wheels = new Map();
   const hitMeshes = [];
   const leakDrips = [];
+  const siltMeshes = new Map(); // "x,y" -> mound group, hidden once cleared
   const boardW = parsed.w * CELL;
   const boardH = parsed.h * CELL;
 
@@ -425,20 +426,23 @@ function buildWorld(lvl) {
       }
     }
     if ((lvl.siltCells || []).some(([sx, sy]) => sx === c.x && sy === c.y)) {
+      const siltGroup = new THREE.Group();
       const wet = mesh(new THREE.CircleGeometry(0.78, 20),
         new THREE.MeshStandardMaterial({ color: 0x4a3d2a, roughness: 0.45 }),
         p.x + 0.3, -0.89, p.z + 0.42, false);
       wet.rotation.x = -Math.PI / 2;
-      group.add(wet);
+      siltGroup.add(wet);
       const mound = mesh(new THREE.ConeGeometry(0.68, 0.72, 14), MAT.silt,
         p.x + 0.42, -0.62, p.z + 0.42);
-      group.add(mound);
+      siltGroup.add(mound);
       const mound2 = mesh(new THREE.ConeGeometry(0.46, 0.48, 12), MAT.silt,
         p.x + 0.02, -0.74, p.z + 0.66);
-      group.add(mound2);
+      siltGroup.add(mound2);
       const mound3 = mesh(new THREE.ConeGeometry(0.3, 0.3, 10), MAT.silt,
         p.x + 0.68, -0.82, p.z + 0.08);
-      group.add(mound3);
+      siltGroup.add(mound3);
+      group.add(siltGroup);
+      siltMeshes.set(c.x + ',' + c.y, siltGroup);
     }
   }
 
@@ -696,7 +700,7 @@ function buildWorld(lvl) {
   scene.add(group);
   world = {
     group, waters, pips, wheels, hitMeshes, barge, selFrame, chevron,
-    gulls, clouds, sea, seaSouth, parsed, leakDrips, gateFloat, pennant,
+    gulls, clouds, sea, seaSouth, parsed, leakDrips, siltMeshes, gateFloat, pennant,
     gateRing, gateRingInner, gateChevrons, gateChannel: channel, gateEp: ep,
     bargePos: new THREE.Vector3(), bargeYaw: 0, targetYaw: 0,
   };
@@ -743,6 +747,14 @@ function syncActors(snap = false) {
     const shallow = new THREE.Color(0x8fd0c2);
     const deep = new THREE.Color(0x125e63);
     world.waters.get(key).material.color.copy(shallow).lerp(deep, lvlNow / 3);
+  }
+  // cleared silt mounds vanish from the chamber (M4: the
+  // clearing turn must read in the world, not just the ledger)
+  if (world.siltMeshes) {
+    for (const [key, grp] of world.siltMeshes) {
+      const [sx, sy] = key.split(',').map(Number);
+      grp.visible = isSilted(state, sx, sy);
+    }
   }
 }
 
@@ -824,14 +836,27 @@ function floater(text, worldPos) {
 function ruleChips() {
   const chips = $('rule-chips');
   chips.innerHTML = '';
+  // Live chips carry the forecast a keeper needs (no oracle:
+  // the schedule is public, the line is still yours to find).
   const defs = [
-    ['tide', 'The tide', 'VII'], ['leak', 'The leak', 'VIII'], ['silt', 'Silt', 'IX'],
+    ['tide', 'VII', () =>
+      `⚓ tide → level ${tideNext(state)} in ${tideIn(state)}`],
+    ['leak', 'VIII', () => `💧 leak drains in ${leakIn(state)}`],
+    ['silt', 'IX', () => {
+      const left = state.silt.size;
+      return left ? `⛰ silt · ${left} mound${left > 1 ? 's' : ''}` : '⛰ silt cleared';
+    }],
   ];
-  for (const [key, name, at] of defs) {
+  for (const [key, at, label] of defs) {
     const span = document.createElement('span');
     if (level.rules[key]) {
       span.className = 'chip live';
-      span.textContent = name;
+      span.textContent = label();
+      span.title = key === 'tide'
+        ? 'The tide forces the sea-gate chamber to the gauge mark on schedule.'
+        : key === 'leak'
+          ? 'The cracked chamber drains one level on schedule.'
+          : 'Raising a silted chamber spends a turn clearing the mound first.';
     } else {
       span.className = 'chip sealed';
       span.textContent = `? · ${at}`;
@@ -978,7 +1003,10 @@ function doAction(action) {
         : `Water sighs out — that chamber falls to level ${ev.level}.`;
       if (ev.type === 'raise') sfx.raise(); else sfx.lower();
     } else if (ev.type === 'silt') {
-      readout = 'The wheel grinds through silt — the chamber is clear, but the water has not risen.';
+      readout = 'The wheel grinds through silt — the mound is cleared, but the water has not risen. Raise again to lift her.';
+      const p = tileToWorld(ev.x, ev.y, world.parsed);
+      spawnParticles(new THREE.Vector3(p.x, 0.4, p.z), 0xb09a6d, 40, 1.6, 0.9, 2.2);
+      floater('silt cleared', new THREE.Vector3(p.x, 1.7, p.z));
       splash(0.3, 0.12, 420);
     } else if (ev.type === 'move') {
       selected = { x: state.x, y: state.y };
@@ -989,9 +1017,17 @@ function doAction(action) {
       readout = 'Equal water — the gate swings and the barge glides through.';
       sfx.move();
     } else if (ev.type === 'tide') {
-      readout = `The tide takes the sea gate to level ${ev.level}, sluices or no.`;
+      readout += ` The tide takes the sea gate to level ${ev.level}, sluices or no.`;
+      const p = tileToWorld(ev.x, ev.y, world.parsed);
+      spawnParticles(new THREE.Vector3(p.x, waterY(ev.level) + 0.3, p.z),
+        0x9fe8e0, 46, 1.9, 1.0, 3.0);
+      floater(`tide → level ${ev.level}`, new THREE.Vector3(p.x, 2.0, p.z));
+      splash(0.4, 0.14, 520);
     } else if (ev.type === 'leak') {
-      readout = `The cracked chamber leaks down to level ${ev.level}.`;
+      readout += ` The cracked chamber leaks down to level ${ev.level}.`;
+      const p = tileToWorld(ev.x, ev.y, world.parsed);
+      floater(`leak → level ${ev.level}`, new THREE.Vector3(p.x, 1.7, p.z));
+      splash(0.25, 0.08, 900);
     } else if (ev.type === 'wait') {
       readout = 'A turn of tide slips by. Gulls settle on the bollards.';
     }
@@ -1015,6 +1051,15 @@ function selectChamber(x, y, announce = true) {
     : lvl === bargeLvl
       ? 'Equal to the barge — she could cross if she were beside it.'
       : `The barge sits at level ${bargeLvl} — the gate would hold.`;
+  if (level.rules.silt && isSilted(state, x, y)) {
+    note += ' Silt heaps this chamber — the first raise only clears it.';
+  }
+  if (level.rules.leak && isLeakCell(level, x, y)) {
+    note += ` The crack weeps here — it drains in ${leakIn(state)} turns.`;
+  }
+  if (level.rules.tide && x === state.parsed.exit.x && y === state.parsed.exit.y) {
+    note += ` The tide sets this gate to level ${tideNext(state)} in ${tideIn(state)} turns.`;
+  }
   refreshHUD(announce ? note : undefined);
   if (announce) sfx.select();
 }

@@ -1,4 +1,4 @@
-// The Dry Dock v0.3.0 — pure deterministic sim.
+// The Dry Dock v0.4.0 — pure deterministic sim.
 // No DOM, no randomness: sluices, water levels, the barge,
 // the tide window, named denials and ranks live here; the
 // browser only animates them.
@@ -37,7 +37,7 @@
 // leak punishes levelling too early, silt punishes the direct
 // raise. All three bite the equal-level routing core.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII',
   'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -155,9 +155,9 @@ export const LEVELS = [
     siltCells: [[9, 5]],
   },
   {
-    n: 7, name: 'The Tide Gauge', place: 'The gauge is marked and waiting',
-    startLevel: 1, exitLevel: 2, par: 20, limit: 30,
-    hint: 'The marked gauge at the sea gate is still sealed in the ledger — for now, level the gate chamber like any other and row out under the pennant.',
+    n: 7, name: 'The Tide Gauge', place: 'The gauge rules the gate',
+    startLevel: 1, exitLevel: 2, par: 21, limit: 30,
+    hint: 'The tide is unsealed: every 5 turns it forces the sea-gate chamber to the gauge\'s next mark, sluices or no. The ledger chip counts it down — arrive level with the coming tide, or wait it round.',
     map: [
       '############',
       '#S001#0233X#',
@@ -167,15 +167,15 @@ export const LEVELS = [
       '#1312#11010#',
       '############',
     ],
-    rules: { tide: false, leak: false, silt: false },
+    rules: { tide: true, leak: false, silt: false },
     tideEvery: 5, tideLevels: [2, 3, 2, 1],
     leakEvery: 4, leakCells: [[6, 3]],
     siltCells: [[9, 1]],
   },
   {
     n: 8, name: 'The Cracked Pound', place: 'A wall weeps into the pound',
-    startLevel: 0, exitLevel: 2, par: 24, limit: 35,
-    hint: 'The cracked chamber mid-dock drips, but its rule is still sealed. Spend your turns on the crossing levels, not on the drip.',
+    startLevel: 0, exitLevel: 2, par: 25, limit: 35,
+    hint: 'The leak is unsealed: the cracked chamber on the north row drains a level every 3 turns. Level it as you arrive and row through promptly — water paid in early leaks away.',
     map: [
       '#############',
       '#S2312#2312X#',
@@ -185,15 +185,15 @@ export const LEVELS = [
       '#0230#133120#',
       '#############',
     ],
-    rules: { tide: false, leak: false, silt: false },
+    rules: { tide: false, leak: true, silt: false },
     tideEvery: 5, tideLevels: [2, 1, 2, 3],
-    leakEvery: 4, leakCells: [[6, 3]],
+    leakEvery: 3, leakCells: [[4, 1]],
     siltCells: [[10, 1]],
   },
   {
     n: 9, name: 'The Silted Reach', place: 'Mounds in the shallows',
-    startLevel: 2, exitLevel: 1, par: 27, limit: 39,
-    hint: 'Silt mounds heap the reach by the gate, still sealed in the ledger. The cheap line drops low early and climbs once, late.',
+    startLevel: 2, exitLevel: 1, par: 28, limit: 39,
+    hint: 'Silt is unsealed: raising a silted chamber spends the first turn clearing the mound — the water only rises on the second. Lowering is unaffected, so dropping low dodges the silt entirely.',
     map: [
       '#############',
       '#S00#303231X#',
@@ -203,15 +203,15 @@ export const LEVELS = [
       '#2#01110#1#0#',
       '#############',
     ],
-    rules: { tide: false, leak: false, silt: false },
+    rules: { tide: false, leak: false, silt: true },
     tideEvery: 5, tideLevels: [1, 2, 1, 0],
     leakEvery: 4, leakCells: [[6, 3]],
-    siltCells: [[10, 1]],
+    siltCells: [[10, 1], [5, 3]],
   },
   {
     n: 10, name: 'The Three Rules', place: 'Gauge, crack and silt together',
-    startLevel: 0, exitLevel: 3, par: 30, limit: 43,
-    hint: 'All three tells stand in one dock — gauge, crack and silt — still sealed. Level a spine through the middle and keep the gate climb for last.',
+    startLevel: 0, exitLevel: 3, par: 32, limit: 43,
+    hint: 'All three rules bind together now: the tide sets the gate, the crack drains the spine, the silt taxes the climb. Level late, row promptly, and meet the tide on its mark.',
     map: [
       '##############',
       '#S2202#33120X#',
@@ -222,15 +222,15 @@ export const LEVELS = [
       '#01#323031#11#',
       '##############',
     ],
-    rules: { tide: false, leak: false, silt: false },
+    rules: { tide: true, leak: true, silt: true },
     tideEvery: 5, tideLevels: [3, 2, 3, 1],
     leakEvery: 4, leakCells: [[6, 3]],
     siltCells: [[11, 1]],
   },
   {
     n: 11, name: "The Keeper's Ledger", place: 'A long southern pound',
-    startLevel: 1, exitLevel: 2, par: 28, limit: 40,
-    hint: 'The ledger route runs south and long: a resting pound before the last climb. Row more, sluice less, and arrive at the gate already level.',
+    startLevel: 1, exitLevel: 2, par: 30, limit: 40,
+    hint: 'The long southern pound, with all three rules awake. The silted chamber early on punishes the direct raise — drop around it, and let the leak and tide set your pace.',
     map: [
       '##############',
       '#S311#020331X#',
@@ -241,15 +241,15 @@ export const LEVELS = [
       '#10300#200023#',
       '##############',
     ],
-    rules: { tide: false, leak: false, silt: false },
+    rules: { tide: true, leak: true, silt: true },
     tideEvery: 5, tideLevels: [2, 3, 1, 2],
     leakEvery: 4, leakCells: [[6, 5]],
-    siltCells: [[12, 2]],
+    siltCells: [[3, 3]],
   },
   {
     n: 12, name: 'The Last Tide', place: 'The whole harbour to cross',
-    startLevel: 0, exitLevel: 2, par: 35, limit: 50,
-    hint: 'The whole harbour to cross. Commit to one levelled spine, spend it twice where the pounds braid, and save nothing for the gate but the crossing itself.',
+    startLevel: 0, exitLevel: 2, par: 38, limit: 50,
+    hint: 'The whole harbour to cross, every rule binding. Commit to one levelled spine, spend it twice where the pounds braid, and time the gate to the tide\'s own mark.',
     map: [
       '###############',
       '#S22#032#0030X#',
@@ -261,7 +261,7 @@ export const LEVELS = [
       '#3003133221312#',
       '###############',
     ],
-    rules: { tide: false, leak: false, silt: false },
+    rules: { tide: true, leak: true, silt: true },
     tideEvery: 5, tideLevels: [2, 1, 3, 2],
     leakEvery: 4, leakCells: [[6, 3]],
     siltCells: [[12, 1]],
@@ -343,6 +343,18 @@ export function tideLevelAt(level, turn) {
 export function tideIn(state) {
   if (!state.level.rules.tide) return null;
   return state.level.tideEvery - (state.turn % state.level.tideEvery);
+}
+
+// The level the tide will force at its next turn (chip forecast).
+export function tideNext(state) {
+  if (!state.level.rules.tide) return null;
+  return tideLevelAt(state.level, state.turn + tideIn(state));
+}
+
+// Turns until the cracked chamber next drains (chip forecast).
+export function leakIn(state) {
+  if (!state.level.rules.leak) return null;
+  return state.level.leakEvery - (state.turn % state.level.leakEvery);
 }
 
 // After a turn is spent: the tide forces the gate chamber and
@@ -495,7 +507,8 @@ export function rankFor(level, turns) {
 // turns. When tide/leak/silt bind (M4) timing breaks the
 // simple-path argument, so solve() falls back to A* over the
 // full state (position + levels vector + silt + system
-// phase, reusing applyAction); M4 must re-certify pars then.
+// phase, reusing applyAction) with an admissible
+// sealed-distance heuristic; pars re-certified at M4.
 // Returns { par, path } or null.
 export function solve(level) {
   const anyRule = level.rules.tide || level.rules.leak || level.rules.silt;
@@ -572,24 +585,123 @@ function solveSealed(level) {
 function solveFullState(level) {
   const lifted = { ...level, limit: Number.MAX_SAFE_INTEGER };
   const start = createState(lifted);
-  const { exit } = start.parsed;
-  const period = (level.rules.tide ? level.tideEvery : 1) *
-    (level.rules.leak ? level.leakEvery : 1);
+  const parsed = start.parsed;
+  const exitIdx = parsed.index.get(parsed.exit.x + ',' + parsed.exit.y);
+  const leakIdx = new Set((level.leakCells || [])
+    .map(([x, y]) => parsed.index.get(x + ',' + y)));
+  const neighbours = parsed.chambers.map((c) => {
+    const out = [];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const j = parsed.index.get((c.x + dx) + ',' + (c.y + dy));
+      if (j !== undefined) out.push(j);
+    }
+    return out;
+  });
+  // Admissible heuristic: the sealed-game Dijkstra distance
+  // from this state (chamber + crossing level, current levels
+  // as the starting levels), with every system assumed to help
+  // for free — the tide may set the gate at no cost, the leak
+  // may drain a chamber down at no cost, silt still taxes a
+  // raise by its clearing turn. No real line can beat it, so
+  // A* stays exact; it cuts Dock XII from an OOM to seconds.
+  const N = parsed.chambers.length * 4;
+  const hCache = new Map();
+  function heuristic(s) {
+    const cacheKey = s.x + ',' + s.y + '|' + s.levels.join('') +
+      '|' + [...s.silt].sort().join(';');
+    const cached = hCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+    const startIdx = parsed.index.get(s.x + ',' + s.y);
+    const dist = new Float64Array(N).fill(Infinity);
+    const heap = []; // [dist, node] binary heap
+    const push = (d, u) => {
+      heap.push([d, u]);
+      let c = heap.length - 1;
+      while (c > 0) {
+        const p = (c - 1) >> 1;
+        if (heap[p][0] <= heap[c][0]) break;
+        [heap[p], heap[c]] = [heap[c], heap[p]];
+        c = p;
+      }
+    };
+    const own = s.levels[startIdx];
+    for (let m = 0; m <= 3; m++) {
+      dist[startIdx * 4 + m] = (level.rules.leak && leakIdx.has(startIdx))
+        ? Math.max(0, m - own) : Math.abs(m - own);
+      push(dist[startIdx * 4 + m], startIdx * 4 + m);
+    }
+    let result = 0;
+    while (heap.length) {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        let c = 0;
+        for (;;) {
+          const l = c * 2 + 1, r = l + 1;
+          let m = c;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === c) break;
+          [heap[m], heap[c]] = [heap[c], heap[m]];
+          c = m;
+        }
+      }
+      const [d, u] = top;
+      if (d > dist[u]) continue;
+      const cell = Math.floor(u / 4);
+      const m = u % 4;
+      if (cell === exitIdx) { result = d; break; }
+      const ownCost = (m2) => (level.rules.leak && leakIdx.has(cell))
+        ? Math.max(0, m2 - m) : Math.abs(m2 - m);
+      for (const j of neighbours[cell]) {
+        const jc = parsed.chambers[j];
+        for (let m2 = 0; m2 <= 3; m2++) {
+          let nbCost;
+          if (j === exitIdx && level.rules.tide) nbCost = 0;
+          else if (level.rules.leak && leakIdx.has(j)) {
+            nbCost = Math.max(0, m2 - s.levels[j]);
+          } else if (level.rules.silt && m2 > s.levels[j] &&
+              s.silt.has(jc.x + ',' + jc.y)) {
+            nbCost = (m2 - s.levels[j]) + 1;
+          } else nbCost = Math.abs(m2 - s.levels[j]);
+          const v = j * 4 + m2;
+          const w = ownCost(m2) + nbCost + 1;
+          if (d + w < dist[v]) { dist[v] = d + w; push(dist[v], v); }
+        }
+      }
+    }
+    hCache.set(cacheKey, result);
+    return result;
+  }
+  // State phase: the tide schedule cycles every
+  // tideEvery * tideLevels.length turns, the leak every
+  // leakEvery — the key must carry both (lcm), or states that
+  // look identical now diverge at the next forcing.
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const lcm = (a, b) => (a / gcd(a, b)) * b;
+  const period = lcm(
+    level.rules.tide ? level.tideEvery * level.tideLevels.length : 1,
+    level.rules.leak ? level.leakEvery : 1);
   const keyOf = (s) =>
     s.x + ',' + s.y + '|' + s.levels.join('') + '|' +
     [...s.silt].sort().join(';') + '|' + (s.turn % period);
-  const heuristic = (s) =>
-    Math.abs(s.x - exit.x) + Math.abs(s.y - exit.y);
   const nodes = [{ state: start, parent: -1, action: null, g: 0 }];
   const fScore = [heuristic(start)];
   const heap = [0];
   const bestG = new Map([[keyOf(start), 0]]);
+  // Tie-break equal f toward deeper nodes (larger g): the
+  // heuristic is near-exact on the spine, so depth-first among
+  // equals reaches the gate without flooding the frontier.
+  const before = (a, b) =>
+    fScore[a] < fScore[b] ||
+    (fScore[a] === fScore[b] && nodes[a].g > nodes[b].g);
   const heapPush = (i) => {
     heap.push(i);
     let c = heap.length - 1;
     while (c > 0) {
       const p = (c - 1) >> 1;
-      if (fScore[heap[p]] <= fScore[heap[c]]) break;
+      if (!before(heap[c], heap[p])) break;
       [heap[p], heap[c]] = [heap[c], heap[p]];
       c = p;
     }
@@ -604,8 +716,8 @@ function solveFullState(level) {
         const l = c * 2 + 1;
         const r = l + 1;
         let m = c;
-        if (l < heap.length && fScore[heap[l]] < fScore[heap[m]]) m = l;
-        if (r < heap.length && fScore[heap[r]] < fScore[heap[m]]) m = r;
+        if (l < heap.length && before(heap[l], heap[m])) m = l;
+        if (r < heap.length && before(heap[r], heap[m])) m = r;
         if (m === c) break;
         [heap[m], heap[c]] = [heap[c], heap[m]];
         c = m;
@@ -625,22 +737,35 @@ function solveFullState(level) {
       }
       return { par: node.g, path };
     }
+    // Sluice pruning, re-examined for binding systems (M4):
+    // only own + neighbouring chambers, and only toward a
+    // level some neighbour already holds (own) or toward the
+    // barge's own level (neighbour). Sluicing a distant
+    // chamber can always be deferred until the barge is
+    // beside it at no extra cost — and deferring is never
+    // worse under the systems (the tide would override an
+    // early gate setting, the leak would drain an early
+    // raise, silt clearing costs the same whenever paid).
+    // Crossing above/below every neighbour is likewise
+    // dominated by crossing level and adjusting inside.
+    // tests/bot.js cross-checks this against unrestricted
+    // brute-force BFS on generated binding docks.
     const actions = [
       { type: 'move', dx: 1, dy: 0 }, { type: 'move', dx: -1, dy: 0 },
       { type: 'move', dx: 0, dy: 1 }, { type: 'move', dx: 0, dy: -1 },
-      { type: 'wait' },
     ];
+    if (level.rules.tide || level.rules.leak) actions.push({ type: 'wait' });
     const own = levelAt(s, s.x, s.y);
-    const neighbours = [[s.x + 1, s.y], [s.x - 1, s.y],
+    const nbs = [[s.x + 1, s.y], [s.x - 1, s.y],
       [s.x, s.y + 1], [s.x, s.y - 1]]
       .filter(([cx, cy]) => !isWall(s, cx, cy));
-    if (neighbours.some(([cx, cy]) => levelAt(s, cx, cy) > own)) {
+    if (nbs.some(([cx, cy]) => levelAt(s, cx, cy) > own)) {
       actions.push({ type: 'raise', x: s.x, y: s.y });
     }
-    if (neighbours.some(([cx, cy]) => levelAt(s, cx, cy) < own)) {
+    if (nbs.some(([cx, cy]) => levelAt(s, cx, cy) < own)) {
       actions.push({ type: 'lower', x: s.x, y: s.y });
     }
-    for (const [cx, cy] of neighbours) {
+    for (const [cx, cy] of nbs) {
       const lvl = levelAt(s, cx, cy);
       if (lvl < own) actions.push({ type: 'raise', x: cx, y: cy });
       if (lvl > own) actions.push({ type: 'lower', x: cx, y: cy });

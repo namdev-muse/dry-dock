@@ -6,7 +6,7 @@
 <title>The Dry Dock</title>
 <meta name="description" content="A 3D dawn harbour sluice puzzle. Work the sluices to level the stone chambers, float the cargo barge through equal water, and reach the sea gate before the tide window closes.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
@@ -72,10 +72,10 @@
     <button id="play-btn" class="rope-btn big"><span>Take up the ledger</span></button>
     <div id="dock-cards"></div>
     <div id="menu-chips">
-      <span class="chip sealed">? · VII</span>
-      <span class="chip sealed">? · VIII</span>
-      <span class="chip sealed">? · IX</span>
-      <span class="chip sealed">? · X–XII</span>
+      <span class="chip live">⚓ the tide · VII</span>
+      <span class="chip live">💧 the leak · VIII</span>
+      <span class="chip live">⛰ silt · IX</span>
+      <span class="chip live">all three · X–XII</span>
     </div>
     <div class="cover-foot">
       <button id="how-btn" class="ghost-btn">How to work the sluices</button>
@@ -102,12 +102,16 @@
     gate. Reach the <strong>sea gate</strong> before the tide window
     closes; rank is graded on turns against par.</p>
     <p>Twelve docks stand in the ledger, each opening as you clear the
-    one before. Three harbour rules still wait sealed behind the
-    <strong>?</strong> chips, one at a time from Dock VII. Their tells
-    are already drawn and dripping: a marked tide gauge at the sea
-    gate, a cracked chamber wall, a mound of silt. The sea gate
-    itself is ringed in cream with rust chevrons streaming out
-    through the arch — follow them home.</p>
+    one before. From Dock VII three harbour rules wake, one at a
+    time: the <strong>tide</strong> forces the sea-gate chamber to
+    its gauge mark on schedule (VII), the <strong>leak</strong>
+    drains the cracked chamber a level at a time (VIII), and
+    <strong>silt</strong> makes the first raise of a mounded chamber
+    clear the mound instead of lifting water (IX). From Dock X all
+    three bind together. The ledger chips count each schedule down
+    — the line through is still yours to find. The sea gate itself
+    is ringed in cream with rust chevrons streaming out through the
+    arch — follow them home.</p>
     <p><strong>R</strong> works the dock anew, <strong>P</strong>
     pauses, <strong>M</strong> mutes, <strong>.</strong> waits a turn.</p>
     <button class="rope-btn close-btn" data-close="how"><span>Back to the ledger</span></button>
@@ -154,6 +158,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>
