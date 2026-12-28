@@ -1,4 +1,4 @@
-// The Dry Dock v0.3.0 — capture the README/doc screenshot set
+// The Dry Dock v0.4.0 — capture the README/doc screenshot set
 // from the local build (menu, docks I-XII, sluice sequence,
 // win, tide-window loss, size sweep).
 import path from 'node:path';
@@ -49,7 +49,7 @@ try {
   await game.shot(path.join(SHOTS, 'dock3-1280x720.png'));
   await press('ArrowDown'); await press('e'); await press('ArrowDown');
   await game.shot(path.join(SHOTS, 'dock3-mid-1280x720.png'));
-  for (const n of [4, 5, 6, 7, 9, 12]) {
+  for (const n of [4, 5, 6, 7, 8, 9, 10, 12]) {
     await game.goto('?level=' + n);
     await page.waitForTimeout(900);
     await game.shot(path.join(SHOTS, 'dock' + n + '-1280x720.png'));
@@ -74,6 +74,13 @@ try {
   }, solve(LEVELS[4]).path.slice(0, -3));
   await page.waitForTimeout(900);
   await game.shot(path.join(SHOTS, 'dock5-gatepocket-1280x720.png'));
+  // dock X mid-line: all three systems binding (M4 evidence)
+  await page.evaluate((actions) => {
+    window.__drydock.start(10);
+    for (const a of actions) window.__drydock.act(a);
+  }, solve(LEVELS[9]).path.slice(0, 18));
+  await page.waitForTimeout(900);
+  await game.shot(path.join(SHOTS, 'dock10-mid-1280x720.png'));
   // tide-window loss
   await page.evaluate(() => {
     window.__drydock.start(1);

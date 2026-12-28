@@ -1,4 +1,4 @@
-// The Dry Dock v0.3.0 — headless render check: menu over the
+// The Dry Dock v0.4.0 — headless render check: menu over the
 // live dock, cards, HUD, keyboard sluice/move flow, named
 // denial, solver-line win, tide-window loss, pause/settings,
 // deep links, portrait + ultrawide, zero console errors.
@@ -20,13 +20,14 @@ try {
   check('title reads The Dry Dock',
     (await page.locator('.title').innerText()).includes('The Dry Dock'));
   check('12 dock cards', (await page.locator('.dock-card').count()) === 12);
-  check('12 cards open with unlock at M3',
+  check('12 cards open with unlock at M4',
     (await page.locator('.dock-card:not([disabled])').count()) === 12 &&
     (await page.locator('.dock-card[disabled]').count()) === 0);
-  check('sealed ? chips in menu',
-    (await page.locator('#menu-chips .chip.sealed').count()) === 4);
-  check('hook version 0.3.0',
-    (await page.evaluate(() => window.__drydock.version)) === '0.3.0');
+  check('live rule chips in menu',
+    (await page.locator('#menu-chips .chip.live').count()) === 4 &&
+    (await page.locator('#menu-chips .chip.sealed').count()) === 0);
+  check('hook version 0.4.0',
+    (await page.evaluate(() => window.__drydock.version)) === '0.4.0');
 
   // how + settings overlays
   await page.locator('#how-btn').click();
@@ -144,7 +145,28 @@ try {
   s = await state();
   check('solver line wins dock VI in par', s.status === 'won' && s.turn === LEVELS[5].par);
 
-  // deep link to dock XII (M3 finale dock) + solver line wins it
+  // dock VII: tide chip live with forecast, leak/silt still sealed
+  await game.goto('?level=7');
+  check('dock VII tide chip live, leak/silt sealed',
+    (await page.locator('#rule-chips .chip.live').count()) === 1 &&
+    (await page.locator('#rule-chips .chip.sealed').count()) === 2 &&
+    /tide → level \d in \d/.test(await page.locator('#rule-chips').innerText()));
+  // dock X: all three chips live
+  await game.goto('?level=10');
+  check('dock X all rule chips live',
+    (await page.locator('#rule-chips .chip.live').count()) === 3 &&
+    /leak drains in \d/.test(await page.locator('#rule-chips').innerText()) &&
+    /silt/.test(await page.locator('#rule-chips').innerText()));
+  // solver line wins dock VII under the binding tide
+  await page.evaluate((actions) => {
+    window.__drydock.start(7);
+    for (const a of actions) window.__drydock.act(a);
+  }, solve(LEVELS[6]).path);
+  await page.locator('#end').waitFor({ state: 'visible', timeout: 15000 });
+  s = await state();
+  check('solver line wins dock VII in par', s.status === 'won' && s.turn === LEVELS[6].par);
+
+  // deep link to dock XII (finale dock) + solver line wins it
   await game.goto('?level=12');
   s = await state();
   check('deep link ?level=12 starts dock XII',

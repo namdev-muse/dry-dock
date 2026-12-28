@@ -1,9 +1,9 @@
-// The Dry Dock v0.3.0 — sim smoke tests: sluices, equal-level
+// The Dry Dock v0.4.0 — sim smoke tests: sluices, equal-level
 // gates, named free denials, tide window, ranks, and the three
 // sealed depth systems (tide / leak / silt) bound in physics.js.
 import {
   VERSION, LEVELS, createState, applyAction, levelAt, rankFor,
-  tideLevelAt, tideIn, isSilted,
+  tideLevelAt, tideIn, tideNext, leakIn, isSilted,
 } from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -13,12 +13,17 @@ function check(name, cond, extra) {
 }
 const act = (s, a) => applyAction(s, a);
 
-check('version 0.3.0', VERSION === '0.3.0', VERSION);
-check('12 docks shipped at M3', LEVELS.length === 12);
+check('version 0.4.0', VERSION === '0.4.0', VERSION);
+check('12 docks shipped at M4', LEVELS.length === 12);
 for (const L of LEVELS) {
   const s = createState(L);
   check(`dock ${L.n} parses with start+exit`, !!s.parsed.start && !!s.parsed.exit);
-  check(`dock ${L.n} systems sealed`, !L.rules.tide && !L.rules.leak && !L.rules.silt);
+  const want = L.n < 7 ? [0, 0, 0] : L.n === 7 ? [1, 0, 0]
+    : L.n === 8 ? [0, 1, 0] : L.n === 9 ? [0, 0, 1] : [1, 1, 1];
+  check(`dock ${L.n} rules unsealed per plan`,
+    [L.rules.tide, L.rules.leak, L.rules.silt]
+      .every((v, i) => !!v === !!want[i]),
+    JSON.stringify(L.rules));
   check(`dock ${L.n} par below limit`, L.par < L.limit, `${L.par}/${L.limit}`);
   check(`dock ${L.n} chambers all level 0-3`,
     s.levels.every((v) => v >= 0 && v <= 3));
@@ -89,6 +94,11 @@ check('solver line wins exactly at limit=par', almost.status === 'won' && almost
 
 // ranks deterministic vs par
 check('rank S at par', rankFor(LEVELS[0], LEVELS[0].par) === 'S');
+check('tideNext forecasts the coming mark',
+  (() => { const st = createState(LEVELS[6]);
+    return tideIn(st) === 5 && tideNext(st) === LEVELS[6].tideLevels[1]; })());
+check('leakIn counts down on VIII',
+  leakIn(createState(LEVELS[7])) === LEVELS[7].leakEvery);
 check('rank A above S band', rankFor(LEVELS[0], LEVELS[0].par + 4) === 'A');
 check('rank B near limit', rankFor(LEVELS[0], LEVELS[0].limit) === 'B');
 
@@ -145,7 +155,8 @@ check('sawtooth IV rest < III', LEVELS[3].par < LEVELS[2].par,
 check('sawtooth V > IV and VI > V',
   LEVELS[4].par > LEVELS[3].par && LEVELS[5].par > LEVELS[4].par,
   LEVELS.map((l) => l.par).join(','));
-// M3 sawtooth: VII rests below VI, climbs to X, XI rests, XII spikes.
+// M4 sawtooth under binding rules: VII rests below VI, climbs
+// to X, XI rests, XII spikes.
 check('sawtooth VII rest < VI', LEVELS[6].par < LEVELS[5].par,
   `${LEVELS[5].par} -> ${LEVELS[6].par}`);
 check('sawtooth VIII/IX/X climb',
